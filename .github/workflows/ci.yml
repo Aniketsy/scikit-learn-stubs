@@ -44,15 +44,6 @@ jobs:
       - name: typos
         uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
 
-      # NOTE: `advanced-security` uploads the results to GitHub code scanning, which is
-      # not available for private repositories. Annotations work everywhere.
-      - name: zizmor
-        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
-        with:
-          persona: pedantic
-          advanced-security: false
-          annotations: true
-
       - name: ruff check
         run: ruff check --output-format=github
 

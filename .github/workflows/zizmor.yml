@@ -1,0 +1,36 @@
+name: zizmor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # NOTE: zizmor-action installs zizmor with the `pip` of the runner's Python. So it must not run
+  # in a job where `setup-uv` has activated a virtual environment, because those have no `pip`.
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # Needed to clone the repo.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # NOTE: `advanced-security` uploads the results to GitHub code scanning, which is
+      # not available for private repositories. Annotations work everywhere.
+      - name: run zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          persona: pedantic
+          advanced-security: false
+          annotations: true

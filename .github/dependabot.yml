@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: uv
+    versioning-strategy: increase
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-type: all
+    ignore:
+      # the stubs target one specific scikit-learn release, so it is bumped by hand
+      - dependency-name: scikit-learn
+    groups:
+      dependencies:
+        patterns: ["*"]
+    cooldown:
+      default-days: 7

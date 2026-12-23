@@ -1,0 +1,9 @@
+extend = "../pyproject.toml"
+
+[lint]
+extend-ignore = [
+  "useless-expression",
+  "complex-if-statement-in-stub",
+  "assignment-default-in-stub",
+  "complex-assignment-in-stub",
+]

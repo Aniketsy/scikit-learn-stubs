@@ -1,0 +1,47 @@
+{
+  "[json]": {
+    "editor.defaultFormatter": "dprint.dprint",
+    "editor.rulers": [100],
+    "editor.tabSize": 2,
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "dprint.dprint",
+    "editor.rulers": [100],
+    "editor.tabSize": 2,
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "dprint.dprint",
+    "editor.rulers": [200],
+  },
+  "[python]": {
+    "editor.rulers": [130],
+    "editor.tabSize": 4,
+  },
+  "[toml]": {
+    "editor.defaultFormatter": "dprint.dprint",
+    "editor.rulers": [100],
+    "editor.tabSize": 2,
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "dprint.dprint",
+    "editor.rulers": [100],
+    "editor.tabSize": 2,
+  },
+  "[yml]": {
+    "editor.defaultFormatter": "dprint.dprint",
+    "editor.rulers": [100],
+    "editor.tabSize": 2,
+  },
+  // Windows; on Linux and macOS this is ".venv/bin/dprint"
+  "dprint.path": ".venv/Scripts/dprint.exe",
+  // mypy needs the stubs to be installed non-editable, see the note in the justfile
+  "mypy-type-checker.path": [
+    "uv",
+    "run",
+    "--frozen",
+    "--no-editable",
+    "--reinstall-package=scikit-learn-stubs",
+    "mypy",
+  ],
+  "python.analysis.diagnosticsSource": "Pylance + Pyrefly",
+}

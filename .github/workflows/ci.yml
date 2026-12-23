@@ -1,0 +1,107 @@
+name: CI
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_LOCKED: 1
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+          activate-environment: true
+
+      # only the linters are needed here, not scikit-learn and the type-checkers
+      - name: install dependencies
+        run: uv sync --only-group lint
+
+      - name: repo-review
+        run: repo-review --format html --stderr rich . >> "$GITHUB_STEP_SUMMARY"
+
+      - name: dprint
+        run: dprint check --incremental=false
+
+      - name: typos
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+
+      # NOTE: `advanced-security` uploads the results to GitHub code scanning, which is
+      # not available for private repositories. Annotations work everywhere.
+      - name: zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          persona: pedantic
+          advanced-security: false
+          annotations: true
+
+      - name: ruff check
+        run: ruff check --output-format=github
+
+      - name: ruff format
+        run: ruff format --check
+
+  typecheck:
+    name: typecheck (${{ matrix.py }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        py: ["3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.py }}
+          activate-environment: true
+
+      # NOTE: stubtest requires the stubs to be installed (non-editable) next to scikit-learn
+      - name: install dependencies
+        run: uv sync --no-editable --no-default-groups --group type
+
+      - name: ty
+        run: ty check --output-format=github --error-on-warning sklearn-stubs
+
+      - name: basedpython
+        run: by check --output-format=github --error-on-warning sklearn-stubs
+
+      - name: zuban
+        run: zuban check sklearn-stubs
+
+      - name: pyrefly
+        run: pyrefly check --output-format=github
+
+      - name: mypy
+        run: mypy .
+
+      - name: basedpyright
+        run: basedpyright
+
+      # TODO: drop `--ignore-missing-stub` once all of scikit-learn has been stubbed
+      - name: stubtest
+        run: stubtest --allowlist=.mypyignore --ignore-missing-stub sklearn

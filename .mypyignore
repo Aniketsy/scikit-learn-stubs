@@ -1,0 +1,4 @@
+# stubtest allowlist: one regular expression per line, each matching the full name of a runtime
+# object whose stubtest errors should be ignored. Only add entries for things that can't be fixed
+# in the stubs, and explain why.
+# https://mypy.readthedocs.io/en/stable/stubtest.html#allowlist

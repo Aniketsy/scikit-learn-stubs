@@ -15,3 +15,8 @@ sklearn\.utils\._metadata_requests\._MetadataRequester\.set_\w+_request
 # to the estimator, so that an override doesn't have to accept arbitrary keyword arguments
 sklearn\.base\.TransformerMixin\.fit_transform
 sklearn\.base\.(Cluster|Outlier)Mixin\.fit_predict
+
+# at runtime, these have `*, X=None, y=None, fitted_estimator=None` instead of the `*args` and `**kwargs`, which tell
+# type-checkers that the parameters after `context` are up to the callback: an override only has to accept the ones that it
+# uses, and it can add the metadata that it requests
+sklearn\.callback\._base\.FitCallback\.on_fit_task_(begin|end)

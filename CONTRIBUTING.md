@@ -120,8 +120,9 @@ be used in the meantime, there are a couple of things to keep in mind:
 
   See [incomplete stubs] in the typing documentation for details.
 
-For the modules that have no stubs at all, type-checkers fall back to the scikit-learn
-sources. This requires a [partial stubs marker][partial], which is added to the wheel
+For the modules that have no stubs at all, type-checkers fall back to scikit-learn itself
+(how much they find there depends on the type-checker, see the `README.md`).
+This requires a [partial stubs marker][partial], which is added to the wheel
 from the `wheel-data` directory. It is deliberately kept out of `sklearn-stubs`, because
 pyright would otherwise ignore the stubs while checking this project.
 

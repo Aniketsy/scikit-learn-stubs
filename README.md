@@ -7,16 +7,33 @@
 
 ## Status
 
-|                      |                                                                     |
-| -------------------- | ------------------------------------------------------------------- |
-| scikit-learn         | 1.10                                                                |
-| Python               | 3.12, 3.13, and 3.14                                                |
-| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban             |
-| Stubbed so far       | `sklearn.__version__`, `get_config`, `set_config`, `config_context` |
+|                      |                                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| scikit-learn         | 1.10                                                                                         |
+| Python               | 3.12, 3.13, and 3.14                                                                         |
+| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                      |
+| Stubbed so far       | `sklearn.base`, `sklearn.utils.metadata_routing`, and parts of `sklearn` and `sklearn.utils` |
+
+The parts of `sklearn` and `sklearn.utils` that have been stubbed so far are:
+
+- `sklearn`: `__version__`, `clone`, `config_context`, `get_config`, and `set_config`
+- `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags
+  (`Tags`, `InputTags`, `TargetTags`, `TransformerTags`, `ClassifierTags`, and `RegressorTags`)
 
 The modules that have not been stubbed yet remain usable: `scikit-learn-stubs` is a
 [partial stub package](https://typing.python.org/en/latest/spec/distributing.html#partial-stub-packages),
-so type-checkers fall back to the scikit-learn sources for everything that is missing.
+so type-checkers look in scikit-learn itself for the modules that are missing. How much they find there depends on
+the type-checker:
+
+- basedpyright, ty, and zuban infer the types from the scikit-learn sources, and pyrefly uses the scikit-learn stubs
+  that it bundles.
+- mypy only finds a missing module if the package that it is in has been (partly) stubbed: it finds
+  `sklearn.linear_model` and `sklearn.utils.validation`, but not `sklearn.linear_model._logistic`. It treats the
+  modules that it does not find as `Any` (so `sklearn.linear_model.LogisticRegression` is `Any` as well), and reports
+  an error if one of them is imported directly.
+
+The names that are missing in `sklearn` and `sklearn.utils` themselves are treated as `Any` by all type-checkers,
+and are not included in a `from sklearn.utils import *`.
 
 ## Installation
 

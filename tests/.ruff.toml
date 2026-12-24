@@ -6,4 +6,6 @@ extend-ignore = [
   "complex-if-statement-in-stub",
   "assignment-default-in-stub",
   "complex-assignment-in-stub",
+  # much of scikit-learn's developer API is underscore-prefixed, e.g. `_validate_params`
+  "private-member-access",
 ]

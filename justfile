@@ -52,10 +52,14 @@ pyright *paths:
 # type-check the tests with pyrefly, mypy, and basedpyright
 typetest: (pyrefly "tests") (mypy "tests") (pyright "tests")
 
+# NOTE: without arguments, everything that has been stubbed so far is validated. When modules are
+# passed instead, the allowlist entries of the other modules are not used, which stubtest would
+# otherwise report as an error.
+
 # validate the stubs against the scikit-learn runtime
-stubtest *args="--ignore-missing-stub sklearn":
+stubtest *args:
     uv run --no-editable --reinstall-package=scikit-learn-stubs \
-        stubtest --allowlist=.mypyignore {{ args }}
+        stubtest --allowlist=.mypyignore {{ if args == "" { "--ignore-missing-stub sklearn" } else { "--ignore-unused-allowlist " + args } }}
 
 # run lefthook pre-commit hooks
 lefthook *flags="--all-files":

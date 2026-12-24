@@ -2,3 +2,16 @@
 # object whose stubtest errors should be ignored. Only add entries for things that can't be fixed
 # in the stubs, and explain why.
 # https://mypy.readthedocs.io/en/stable/stubtest.html#allowlist
+
+# scikit-learn's own tests
+# NOTE: this entry is optional (it also matches ""), so that it isn't reported as unused when `--ignore-missing-stub` is passed
+(sklearn\.(\w+\.)*tests(\..+)?)?
+
+# only declared for static type-checkers, like scikit-learn itself does (in an `if TYPE_CHECKING:` block): at runtime,
+# these methods are generated for the subclasses that accept metadata
+sklearn\.utils\._metadata_requests\._MetadataRequester\.set_\w+_request
+
+# these have no `*args` at runtime: together with the `**kwargs` it tells type-checkers that the parameters after `y` are up
+# to the estimator, so that an override doesn't have to accept arbitrary keyword arguments
+sklearn\.base\.TransformerMixin\.fit_transform
+sklearn\.base\.(Cluster|Outlier)Mixin\.fit_predict

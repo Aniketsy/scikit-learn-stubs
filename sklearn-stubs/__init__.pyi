@@ -1,13 +1,14 @@
 from _typeshed import Incomplete
 from typing import Final
 
-# NOTE: `sklearn` imports from these two modules itself, so they are available as `sklearn.base` and `sklearn.utils` after an
-# `import sklearn`, even though they are not in `__all__`.
-from . import base as base, utils as utils
+# NOTE: `sklearn` imports from `base` and `utils` itself, so they are available as `sklearn.base` and `sklearn.utils` after an
+# `import sklearn`, even though they are not in `__all__`. The submodules that are in `__all__`, like `exceptions`, are
+# available as well: at runtime they are imported on their first use as `sklearn.<submodule>`.
+from . import base as base, exceptions, utils as utils
 from ._config import config_context, get_config, set_config
 from .base import clone
 
-__all__ = ["clone", "config_context", "get_config", "set_config"]
+__all__ = ["clone", "config_context", "exceptions", "get_config", "set_config"]
 
 __version__: Final[str] = ...
 

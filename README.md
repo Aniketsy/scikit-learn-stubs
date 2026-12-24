@@ -7,12 +7,12 @@
 
 ## Status
 
-|                      |                                                                                              |
-| -------------------- | -------------------------------------------------------------------------------------------- |
-| scikit-learn         | 1.10                                                                                         |
-| Python               | 3.12, 3.13, and 3.14                                                                         |
-| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                      |
-| Stubbed so far       | `sklearn.base`, `sklearn.utils.metadata_routing`, and parts of `sklearn` and `sklearn.utils` |
+|                      |                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| scikit-learn         | 1.10                                                                                                               |
+| Python               | 3.12, 3.13, and 3.14                                                                                               |
+| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                                            |
+| Stubbed so far       | `sklearn.base`, `sklearn.exceptions`, `sklearn.utils.metadata_routing`, and parts of `sklearn` and `sklearn.utils` |
 
 The parts of `sklearn` and `sklearn.utils` that have been stubbed so far are:
 

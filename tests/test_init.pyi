@@ -2,6 +2,7 @@ from typing import Any, assert_type
 
 import sklearn
 from sklearn.base import BaseEstimator
+from sklearn.callback import ScoringMonitor
 from sklearn.exceptions import NotFittedError
 from sklearn.utils import Bunch, Tags
 from sklearn.utils.metadata_routing import MetadataRouter
@@ -23,6 +24,7 @@ assert_type(sklearn.utils.metadata_routing.MetadataRouter(owner=estimator), Meta
 
 # and so are the submodules that are in `sklearn.__all__`, which are imported on their first use
 assert_type(sklearn.exceptions.NotFittedError("This estimator is not fitted yet."), NotFittedError)
+assert_type(sklearn.callback.ScoringMonitor(scoring_train="accuracy"), ScoringMonitor)
 
 # everything that has not been stubbed yet is `Any`
 assert_type(sklearn.show_versions, Any)

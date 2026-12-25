@@ -1,10 +1,12 @@
-from collections.abc import Callable, Sequence
-from typing import Any, Self, SupportsIndex, override
+from collections.abc import Callable
+from typing import Any, Self, SupportsIndex, overload, override
 
 import numpy as np
 import optype.numpy as onp
 import optype.numpy.compat as npc
+import scipy.sparse as sp
 
+from sklearn._typing import ToStr1D
 from sklearn.utils._metadata_requests import _MetadataRequester
 from sklearn.utils._repr_html.base import ReprHTMLMixin, _HTMLDocumentationLinkMixin
 from sklearn.utils._repr_html.estimator import estimator_html_repr
@@ -13,12 +15,9 @@ from sklearn.utils._repr_html.params import ParamsDict
 from sklearn.utils._set_output import _SetOutputMixin
 from sklearn.utils._tags import Tags, _HasTags
 
-# An array-like of `str`.
-# NOTE: This is not `onp.ToArray1D[str, np.object_ | np.str_]`, because that also accepts the sequences that mix `str` with
-# numpy scalars, which `numpy.typing.ArrayLike` does not. An override of `get_feature_names_out` that annotates
-# `input_features` as `ArrayLike` would then be reported as incompatible.
-type _ToFeatureNames = Sequence[str] | onp.CanArrayND[np.object_ | np.str_]
 type _FeatureNames = onp.Array1D[np.object_]
+# The dtypes of the numeric data that `check_array` returns as it is.
+type _Numeric = npc.floating | npc.integer | np.bool
 
 ###
 
@@ -80,19 +79,25 @@ class BiclusterMixin:
     # NOTE: `i` is used to index an array, so the integers of numpy (e.g. the result of `np.argmax`) are accepted as well.
     def get_indices(self, /, i: SupportsIndex) -> tuple[onp.Array1D[np.intp], onp.Array1D[np.intp]]: ...
     def get_shape(self, /, i: SupportsIndex) -> tuple[int, int]: ...
-    # TODO: annotate `data` and the return type once sparse matrices can be typed: `data` is an array-like or a sparse
-    # matrix of shape (n_samples, n_features), and the result is a 2-d array or a sparse matrix in CSR format.
-    def get_submatrix(self, /, i: SupportsIndex, data: Any) -> Any: ...
+    # NOTE: The submatrix has the dtype of `data`. It is sparse (in the CSR format) if `data` is sparse, and an array otherwise.
+    @overload
+    def get_submatrix[ScalarT: _Numeric](self, /, i: SupportsIndex, data: sp.spmatrix[ScalarT]) -> sp.csr_matrix[ScalarT]: ...
+    @overload
+    def get_submatrix[ScalarT: _Numeric](self, /, i: SupportsIndex, data: sp.sparray[ScalarT]) -> sp.csr_array[ScalarT]: ...
+    @overload
+    def get_submatrix[ScalarT: _Numeric](self, /, i: SupportsIndex, data: onp.CanArrayND[ScalarT]) -> onp.Array2D[ScalarT]: ...
+    @overload
+    def get_submatrix(self, /, i: SupportsIndex, data: onp.ToFloat2D) -> onp.Array2D[_Numeric]: ...
 
 class TransformerMixin(_SetOutputMixin):
     def __sklearn_tags__(self, /) -> Tags: ...
     def fit_transform(self, /, X: Any, y: Any = None, *args: Any, **fit_params: Any) -> Any: ...
 
 class OneToOneFeatureMixin:
-    def get_feature_names_out(self, /, input_features: _ToFeatureNames | None = None) -> _FeatureNames: ...
+    def get_feature_names_out(self, /, input_features: ToStr1D | None = None) -> _FeatureNames: ...
 
 class ClassNamePrefixFeaturesOutMixin:
-    def get_feature_names_out(self, /, input_features: _ToFeatureNames | None = None) -> _FeatureNames: ...
+    def get_feature_names_out(self, /, input_features: ToStr1D | None = None) -> _FeatureNames: ...
 
 class DensityMixin:
     def __sklearn_tags__(self, /) -> Tags: ...

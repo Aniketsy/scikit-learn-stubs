@@ -3,6 +3,9 @@
 # in the stubs, and explain why.
 # https://mypy.readthedocs.io/en/stable/stubtest.html#allowlist
 
+# the types that the stubs share: this module only exists for static type-checkers
+sklearn\._typing
+
 # scikit-learn's own tests
 # NOTE: this entry is optional (it also matches ""), so that it isn't reported as unused when `--ignore-missing-stub` is passed
 (sklearn\.(\w+\.)*tests(\..+)?)?

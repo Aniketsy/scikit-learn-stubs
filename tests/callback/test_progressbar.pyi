@@ -35,6 +35,8 @@ assert_type(progress_bar.max_propagation_depth, int | None)
 
 ProgressBar(max_propagation_depth="all")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 ProgressBar(max_propagation_depth=1.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# unlike most integer parameters, this one has to be an `int`: scikit-learn raises for an integer of numpy
+ProgressBar(max_propagation_depth=np.int64(1))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 ProgressBar(1, 2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
 
 # it is a callback that is propagated to the sub-estimators

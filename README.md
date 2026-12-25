@@ -50,6 +50,10 @@ In case you haven't installed `scikit-learn` yet, both can be installed with:
 pip install ".[scikit-learn]"
 ```
 
+The stubs use [optype](https://github.com/jorenham/optype) for the types of array-likes, and
+[scipy-stubs](https://github.com/scipy/scipy-stubs) for those of sparse matrices. Both are installed along with
+`scikit-learn-stubs`, so type-checkers will then also use scipy-stubs for the scipy code of your own project.
+
 ## Versioning
 
 The version consists of four numbers: `{scikit-learn version}.{stubs version}`.

@@ -6,6 +6,7 @@ from typing import Any, ClassVar, Literal, Self, overload, override
 from ._base import FitCallback, _FitTaskHook
 from ._callback_context import CallbackContext
 from ._transport import Channel
+from sklearn._typing import Bool
 from sklearn.utils._bunch import Bunch
 from sklearn.utils._metadata_requests import MetadataRouter
 
@@ -86,9 +87,9 @@ class ScoringMonitor(FitCallback):
     @override
     def get_metadata_routing(self, /) -> MetadataRouter: ...
     @overload
-    def get_logs(self, /, select: Literal["most_recent"] = "most_recent", include_lineage: bool = False) -> ScoringMonitorLog: ...
+    def get_logs(self, /, select: Literal["most_recent"] = "most_recent", include_lineage: Bool = False) -> ScoringMonitorLog: ...
     @overload
-    def get_logs(self, /, select: Literal["all"], include_lineage: bool = False) -> list[ScoringMonitorLog]: ...
+    def get_logs(self, /, select: Literal["all"], include_lineage: Bool = False) -> list[ScoringMonitorLog]: ...
     # NOTE: This method is generated at runtime, from the metadata that `on_fit_task_end` accepts.
     @override
     def set_on_fit_task_end_request(

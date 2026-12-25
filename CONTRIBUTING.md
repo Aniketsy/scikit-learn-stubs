@@ -126,6 +126,77 @@ This requires a [partial stubs marker][partial], which is added to the wheel
 from the `wheel-data` directory. It is deliberately kept out of `sklearn-stubs`, because
 pyright would otherwise ignore the stubs while checking this project.
 
+## Typing conventions
+
+The same kind of argument is annotated in the same way in all stubs. The types for this
+come from three places:
+
+- [optype]: `import optype.numpy as onp` for the array-likes and the arrays.
+- [scipy-stubs]: `import scipy.sparse as sp` for the sparse matrices and arrays.
+- `sklearn-stubs/_typing.pyi`: what the other two don't have. This private module does
+  not exist at runtime. A stub or a type-test can import from it
+  (`from sklearn._typing import Int`), but code that is run cannot.
+
+Examples of what each of these types accepts and rejects are in `tests/test_typing.pyi`.
+
+### Data
+
+| Documented as                                                  | Annotation                       |
+| -------------------------------------------------------------- | -------------------------------- |
+| `array-like of shape (n_samples, n_features)`                  | `onp.ToFloat2D`                  |
+| `{array-like, sparse matrix} of shape (n_samples, n_features)` | `onp.ToFloat2D \| Sparse`        |
+| `sparse matrix of shape (n_samples, n_features)`               | `Sparse`                         |
+| `array-like of shape (n_samples,)`, with numbers               | `onp.ToFloat1D`                  |
+| `array-like of shape (n_samples,) or (n_samples, n_outputs)`   | `onp.ToFloat1D \| onp.ToFloat2D` |
+| `array-like of shape (n_samples,)`, with class labels          | `ToLabel1D`                      |
+| `array-like of str`                                            | `ToStr1D`                        |
+
+- These accept the lists, tuples and arrays of numbers, and the dataframes and series of
+  pandas and polars. Use the variants without `Strict` in their name, which do not look
+  at the number of dimensions of an array, only at how deep a list is nested.
+- They are not the same as `numpy.typing.ArrayLike`, which also holds strings, scalars,
+  and arrays of any dtype: a value that is annotated as `ArrayLike` is rejected by them.
+  A subclass can also not override a method that is annotated with these types with one
+  that uses `ArrayLike`. The methods of the mixins in `sklearn.base` are meant to be
+  overridden, so their data is annotated as `Any`.
+- What is returned is annotated with what scikit-learn returns, e.g.
+  `onp.Array1D[np.float64]` or `sp.csr_matrix[np.float64]`, and not with the types above.
+
+### Parameters
+
+scikit-learn validates the parameters of its estimators, and of the functions that are
+decorated with `validate_params`, against the constraints that are listed in the source.
+The annotation follows the constraint, because that is what scikit-learn accepts:
+
+| Constraint                            | Documented as                       | Annotation              |
+| ------------------------------------- | ----------------------------------- | ----------------------- |
+| `Integral`, `Interval(Integral, ...)` | `int`                               | `Int`                   |
+| `Real`, `Interval(Real, ...)`         | `float`                             | `Float`                 |
+| `Interval(RealNotInt, ...)`           | `float`                             | `float`                 |
+| `"boolean"`                           | `bool`                              | `Bool`                  |
+| `"verbose"`                           | `int` or `bool`                     | `Int \| Bool`           |
+| `"random_state"`                      | `int, RandomState instance or None` | `ToRandomState \| None` |
+| `StrOptions({"a", "b"})`              | `{"a", "b"}`                        | `Literal["a", "b"]`     |
+
+- `Int`, `Float` and `Bool` also accept the scalars of numpy, e.g. the `np.int64` that
+  `np.argmax` returns, like the validation of scikit-learn does. A plain `int` would
+  reject those.
+- A parameter that is not validated is annotated from its docstring, and from how the
+  source uses it, e.g. the `safe: bool` of `clone`.
+- Check what happens to a value after it has been validated. For example,
+  `ProgressBar(max_propagation_depth=np.int64(1))` passes the validation, but is then
+  rejected by a setter that only accepts an `int`. So that parameter is an `int | None`.
+- An estimator stores its parameters as they are, so the attribute of a parameter gets
+  the same annotation as the parameter.
+- An argument that is documented as ignored (e.g. `y : Ignored`) is annotated as `Any`,
+  so that a subclass can override the method with the type that it needs.
+
+### Not decided yet
+
+These are left to the first module that needs them: estimators that are passed as an
+argument, `cv`, `scoring`, data that is not numeric (e.g. the input of the encoders), and
+the dataframes that a transformer returns after `set_output`.
+
 ## Testing
 
 See the `README.md` in [`scikit-learn-stubs/tests`][tests].
@@ -146,5 +217,7 @@ See <https://typing.python.org/en/latest/guides/writing_stubs.html#style-guide>.
 [dprint]: https://github.com/dprint/dprint
 [incomplete stubs]: https://typing.python.org/en/latest/guides/writing_stubs.html#incomplete-stubs
 [license]: https://github.com/Aniketsy/scikit-learn-stubs/blob/main/LICENSE
+[optype]: https://github.com/jorenham/optype
 [partial]: https://typing.python.org/en/latest/spec/distributing.html#partial-stub-packages
+[scipy-stubs]: https://github.com/scipy/scipy-stubs
 [tests]: https://github.com/Aniketsy/scikit-learn-stubs/tree/main/tests

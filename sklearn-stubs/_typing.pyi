@@ -1,0 +1,50 @@
+# NOTE(scikit-learn-stubs): This private module does not exist at runtime, so it can only be imported while type-checking.
+# It holds the types that the stubs share, so that the same kind of argument is annotated in the same way everywhere, see
+# the "Typing conventions" in `CONTRIBUTING.md`. It has no stable API.
+
+from collections.abc import Sequence
+
+import numpy as np
+import optype.numpy as onp
+import optype.numpy.compat as npc
+import scipy.sparse as sp
+
+__all__ = ["Bool", "Float", "Int", "Label", "Sparse", "ToLabel1D", "ToRandomState", "ToStr1D"]
+
+###
+# Scalars
+#
+# scikit-learn validates the parameters of its estimators and of most of its functions, and that validation also accepts
+# the scalars of numpy, e.g. the `np.int64` that `np.argmax` returns. These aliases match what it accepts.
+
+# `bool`: the "boolean" constraint
+type Bool = bool | np.bool
+# `int`: the constraint `Integral`, or an `Interval` of it, which also accepts a `bool`, but not a `np.bool`
+type Int = int | npc.integer
+# `float`: the constraint `Real`, or an `Interval` of it, which also accepts the integers
+type Float = float | npc.floating | npc.integer
+
+# `int, RandomState instance or None`: the "random_state" constraint, without the `None`
+# NOTE: scikit-learn does not accept a `numpy.random.Generator`.
+type ToRandomState = Int | np.random.RandomState
+
+# A class label, e.g. `pos_label`: `int, float, bool or str`
+type Label = Float | Bool | str
+
+###
+# Arrays
+#
+# The dense array-likes are annotated with the types of `optype.numpy`, e.g. `onp.ToFloat2D` for an
+# `array-like of shape (n_samples, n_features)`. Only the types that are missing there are defined here.
+
+# `sparse matrix`: a sparse matrix or a sparse array of scipy, in any format
+type Sparse = sp.spmatrix | sp.sparray
+
+# `array-like of shape (n_samples,)` that holds class labels, which are numbers, booleans or strings
+type ToLabel1D = onp.ToArray1D[float | str, npc.floating | npc.integer | np.bool | np.str_ | np.object_]
+
+# `array-like of str`, e.g. the names of the features
+# NOTE: This is not `onp.ToArray1D[str, np.object_ | np.str_]`, because that also accepts the sequences that mix `str` with
+# numpy scalars, which `numpy.typing.ArrayLike` does not. An override of `get_feature_names_out` that annotates
+# `input_features` as `ArrayLike` would then be reported as incompatible.
+type ToStr1D = Sequence[str] | onp.CanArrayND[np.object_ | np.str_]

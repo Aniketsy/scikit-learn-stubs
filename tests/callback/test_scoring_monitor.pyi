@@ -101,10 +101,15 @@ assert_type(monitor.get_logs(select="all"), list[ScoringMonitorLog])
 assert_type(monitor.get_logs("all", True), list[ScoringMonitorLog])
 assert_type(monitor.get_logs(select="all", include_lineage=False), list[ScoringMonitorLog])
 assert_type(monitor.get_logs(select), ScoringMonitorLog | list[ScoringMonitorLog])
+# a flag can also be a boolean of numpy, e.g. the result of `np.any`
+assert_type(monitor.get_logs(include_lineage=np.True_), ScoringMonitorLog)
+assert_type(monitor.get_logs("all", np.any(y > 0)), list[ScoringMonitorLog])
 
 monitor.get_logs("first")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 monitor.get_logs(select=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 monitor.get_logs(include_lineage="yes")  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# but not an integer
+monitor.get_logs(include_lineage=1)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 
 ###
 # ScoringMonitorLog

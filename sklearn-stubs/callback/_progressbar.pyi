@@ -21,6 +21,8 @@ class ProgressBar(AutoPropagatedCallbackMixin, FitCallback):
     _disabled_runs: set[uuid.UUID]
     _channels: dict[uuid.UUID, Channel]
 
+    # NOTE: Unlike most parameters that are validated as integers, this one does not accept the integers of numpy: they pass
+    # the validation, but the setter of `max_propagation_depth` then raises for everything that is not an `int` or `None`.
     def __init__(self, /, max_propagation_depth: int | None = 1) -> None: ...
     @override
     def setup(self, /, estimator: Any, context: CallbackContext) -> None: ...

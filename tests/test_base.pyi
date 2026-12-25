@@ -4,6 +4,7 @@ import numpy as np
 import numpy.typing as npt
 import optype.numpy as onp
 import optype.numpy.compat as npc
+import scipy.sparse as sp
 
 import sklearn
 from sklearn.base import (
@@ -120,6 +121,16 @@ y: onp.Array1D[np.int64]
 weights: list[float]
 # e.g. the result of `np.argmax`
 best: np.intp
+
+X_float32: onp.Array2D[np.float32]
+X_complex: onp.Array2D[np.complex128]
+X_csc_matrix: sp.csc_matrix[np.float64]
+X_coo_array: sp.coo_array[np.float32]
+X_complex_sparse: sp.csr_array[np.complex128]
+# without a known format or dtype
+X_sparse_matrix: sp.spmatrix
+X_sparse_array: sp.sparray
+X_dense_or_sparse: onp.ToFloat2D | sp.spmatrix | sp.sparray
 
 classifier: _Classifier
 regressor: _Regressor
@@ -245,12 +256,36 @@ assert_type(bicluster.get_indices(0), tuple[onp.Array1D[np.intp], onp.Array1D[np
 assert_type(bicluster.get_indices(best), tuple[onp.Array1D[np.intp], onp.Array1D[np.intp]])
 assert_type(bicluster.get_shape(0), tuple[int, int])
 assert_type(bicluster.get_shape(best), tuple[int, int])
-assert_type(bicluster.get_submatrix(0, X), Any)
-assert_type(bicluster.get_submatrix(best, X), Any)
+# the submatrix has the dtype of the data
+assert_type(bicluster.get_submatrix(0, X), onp.Array2D[np.float64])
+assert_type(bicluster.get_submatrix(best, X), onp.Array2D[np.float64])
+assert_type(bicluster.get_submatrix(i=0, data=X_float32), onp.Array2D[np.float32])
+assert_type(bicluster.get_submatrix(0, X > 0.5), onp.Array2D[np.bool])
+# which is not known for the nested sequences
+assert_type(bicluster.get_submatrix(0, [[0.5, 1.5], [2.5, 3.5]]), onp.Array2D[npc.floating | npc.integer | np.bool])
+assert_type(bicluster.get_submatrix(0, [[0, 1], [2, 3]]), onp.Array2D[npc.floating | npc.integer | np.bool])
+assert_type(bicluster.get_submatrix(0, [X[0], X[1]]), onp.Array2D[npc.floating | npc.integer | np.bool])
+# sparse data gives a sparse submatrix in the CSR format: a matrix for a matrix, and an array for an array
+assert_type(bicluster.get_submatrix(0, X_csc_matrix), sp.csr_matrix[np.float64])
+assert_type(bicluster.get_submatrix(0, X_coo_array), sp.csr_array[np.float32])
+assert_type(bicluster.get_submatrix(0, sp.csr_matrix(X)), sp.csr_matrix[np.float64])
+assert_type(bicluster.get_submatrix(0, sp.csr_array(X)), sp.csr_array[np.float64])
+assert_type(bicluster.get_submatrix(best, X_sparse_matrix), sp.csr_matrix[Any])
+assert_type(bicluster.get_submatrix(best, X_sparse_array), sp.csr_array[Any])
+# data that is either dense or sparse
+bicluster.get_submatrix(0, X_dense_or_sparse)
 
 bicluster.get_indices("0")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 bicluster.get_indices(0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 bicluster.get_shape()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+bicluster.get_submatrix(0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+bicluster.get_submatrix(0.5, X)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# the data has two dimensions, and it is numeric
+bicluster.get_submatrix(0, [0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+bicluster.get_submatrix(0, [["a", "b"]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+bicluster.get_submatrix(0, X_complex)  # type: ignore[type-var]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+bicluster.get_submatrix(0, X_complex_sparse)  # type: ignore[type-var]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+bicluster.get_submatrix(0, None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 
 ###
 # TransformerMixin

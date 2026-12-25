@@ -16,7 +16,7 @@
 
 The parts of `sklearn` and `sklearn.utils` that have been stubbed so far are:
 
-- `sklearn`: `__version__`, `clone`, `config_context`, `get_config`, and `set_config`
+- `sklearn`: `__version__`, `clone`, `config_context`, `get_config`, `set_config`, and `show_versions`
 - `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags
   (`Tags`, `InputTags`, `TargetTags`, `TransformerTags`, `ClassifierTags`, and `RegressorTags`)
 
@@ -32,8 +32,9 @@ the type-checker:
   modules that it does not find as `Any` (so `sklearn.linear_model.LogisticRegression` is `Any` as well), and reports
   an error if one of them is imported directly.
 
-The names that are missing in `sklearn` and `sklearn.utils` themselves are treated as `Any` by all type-checkers,
-and are not included in a `from sklearn.utils import *`.
+The names that are missing in `sklearn.utils` itself are treated as `Any` by all type-checkers, and are not included
+in a `from sklearn.utils import *`. Likewise, a `from sklearn import *` does not include the submodules that have not
+been stubbed yet.
 
 ## Installation
 

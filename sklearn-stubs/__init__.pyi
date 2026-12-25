@@ -1,3 +1,4 @@
+import logging
 from _typeshed import Incomplete
 from typing import Final
 
@@ -7,10 +8,16 @@ from typing import Final
 from . import base as base, callback, exceptions, utils as utils
 from ._config import config_context, get_config, set_config
 from .base import clone
+from .utils._show_versions import show_versions
 
-__all__ = ["callback", "clone", "config_context", "exceptions", "get_config", "set_config"]
+__all__ = ["callback", "clone", "config_context", "exceptions", "get_config", "set_config", "show_versions"]
 
 __version__: Final[str] = ...
+
+logger: Final[logging.Logger] = ...  # undocumented
+_submodules: Final[list[str]] = ...
+
+def setup_module(module: object) -> None: ...  # undocumented
 
 # Marks this stub as incomplete, so that the names that aren't stubbed yet resolve to `Any`.
 # TODO: remove this (and the "partial" marker in `wheel-data/`) once all of scikit-learn is stubbed

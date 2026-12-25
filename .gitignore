@@ -12,6 +12,9 @@ dist/
 .ruff_cache/
 .tox/
 
+# Temporary files of mypy's parallel workers
+.mypy_worker.*.json
+
 # Environments
 .env
 .venv/

@@ -33,6 +33,7 @@ assert_type(sklearn.utils.metadata_routing.MetadataRouter(owner=estimator), Meta
 # and so are the submodules that are in `sklearn.__all__`, which are imported on their first use
 assert_type(sklearn.exceptions.NotFittedError("This estimator is not fitted yet."), NotFittedError)
 assert_type(sklearn.callback.ScoringMonitor(scoring_train="accuracy"), ScoringMonitor)
+assert_type(sklearn.metrics.r2_score([3, -0.5, 2, 7], [2.5, 0.0, 2, 8]), float)
 
 # the names of `sklearn.utils` that have not been stubbed yet are `Any`
 assert_type(sklearn.utils.check_array, Any)
@@ -46,6 +47,7 @@ assert_type(set_config(assume_finite=True), None)
 assert_type(show_versions(), None)
 assert_type(exceptions.NotFittedError("This estimator is not fitted yet."), NotFittedError)
 assert_type(callback.ScoringMonitor(scoring_train="accuracy"), ScoringMonitor)
+assert_type(metrics.r2_score([3, -0.5, 2, 7], [2.5, 0.0, 2, 8]), float)
 with config_context(assume_finite=True) as ctx:
     assert_type(ctx, None)
 

@@ -9,7 +9,7 @@ import optype.numpy as onp
 import optype.numpy.compat as npc
 import scipy.sparse as sp
 
-__all__ = ["Bool", "Float", "Int", "Label", "Sparse", "ToLabel1D", "ToRandomState", "ToStr1D"]
+__all__ = ["Bool", "Float", "Int", "Label", "Sparse", "ToFloat1D2D", "ToLabel1D", "ToRandomState", "ToStr1D"]
 
 ###
 # Scalars
@@ -39,6 +39,13 @@ type Label = Float | Bool | str
 
 # `sparse matrix`: a sparse matrix or a sparse array of scipy, in any format
 type Sparse = sp.spmatrix | sp.sparray
+
+# `array-like of shape (n_samples,) or (n_samples, n_outputs)`: numbers in one or in two dimensions, e.g. the targets of a
+# regressor with one or with several outputs
+# NOTE: This is not `onp.ToFloat1D | onp.ToFloat2D`. With that union, mypy cannot tell which of the two a list of lists is
+# meant to be, and then rejects one whose rows hold different kinds of numbers, e.g. `[[0.5, 1.5], [0, 1]]`. This is one
+# sequence instead, which holds either the numbers or the rows. It therefore also accepts a list that mixes the two.
+type ToFloat1D2D = onp.CanArrayND[npc.floating | npc.integer | np.bool] | Sequence[onp.ToFloat | onp.ToFloat1D]
 
 # `array-like of shape (n_samples,)` that holds class labels, which are numbers, booleans or strings
 type ToLabel1D = onp.ToArray1D[float | str, npc.floating | npc.integer | np.bool | np.str_ | np.object_]

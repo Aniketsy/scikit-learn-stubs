@@ -141,19 +141,22 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
 
 ### Data
 
-| Documented as                                                  | Annotation                       |
-| -------------------------------------------------------------- | -------------------------------- |
-| `array-like of shape (n_samples, n_features)`                  | `onp.ToFloat2D`                  |
-| `{array-like, sparse matrix} of shape (n_samples, n_features)` | `onp.ToFloat2D \| Sparse`        |
-| `sparse matrix of shape (n_samples, n_features)`               | `Sparse`                         |
-| `array-like of shape (n_samples,)`, with numbers               | `onp.ToFloat1D`                  |
-| `array-like of shape (n_samples,) or (n_samples, n_outputs)`   | `onp.ToFloat1D \| onp.ToFloat2D` |
-| `array-like of shape (n_samples,)`, with class labels          | `ToLabel1D`                      |
-| `array-like of str`                                            | `ToStr1D`                        |
+| Documented as                                                  | Annotation                |
+| -------------------------------------------------------------- | ------------------------- |
+| `array-like of shape (n_samples, n_features)`                  | `onp.ToFloat2D`           |
+| `{array-like, sparse matrix} of shape (n_samples, n_features)` | `onp.ToFloat2D \| Sparse` |
+| `sparse matrix of shape (n_samples, n_features)`               | `Sparse`                  |
+| `array-like of shape (n_samples,)`, with numbers               | `onp.ToFloat1D`           |
+| `array-like of shape (n_samples,) or (n_samples, n_outputs)`   | `ToFloat1D2D`             |
+| `array-like of shape (n_samples,)`, with class labels          | `ToLabel1D`               |
+| `array-like of str`                                            | `ToStr1D`                 |
 
 - These accept the lists, tuples and arrays of numbers, and the dataframes and series of
   pandas and polars. Use the variants without `Strict` in their name, which do not look
   at the number of dimensions of an array, only at how deep a list is nested.
+- Use `ToFloat1D2D` for data with one or two dimensions, and not the union
+  `onp.ToFloat1D | onp.ToFloat2D`. With that union, mypy rejects a list of lists whose
+  rows hold different kinds of numbers, like `[[0.5, 1.5], [0, 1]]`.
 - They are not the same as `numpy.typing.ArrayLike`, which also holds strings, scalars,
   and arrays of any dtype: a value that is annotated as `ArrayLike` is rejected by them.
   A subclass can also not override a method that is annotated with these types with one
@@ -196,6 +199,10 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 These are left to the first module that needs them: estimators that are passed as an
 argument, `cv`, `scoring`, data that is not numeric (e.g. the input of the encoders), and
 the dataframes that a transformer returns after `set_output`.
+
+The arrays of other libraries, which scikit-learn accepts and returns when its
+`array_api_dispatch` option is enabled, are not annotated either: the stubs describe what
+happens with numpy arrays.
 
 ## Testing
 

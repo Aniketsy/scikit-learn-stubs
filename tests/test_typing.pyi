@@ -4,7 +4,7 @@ import numpy as np
 import optype.numpy as onp
 import scipy.sparse as sp
 
-from sklearn._typing import Bool, Float, Int, Label, Sparse, ToLabel1D, ToRandomState, ToStr1D
+from sklearn._typing import Bool, Float, Int, Label, Sparse, ToFloat1D2D, ToLabel1D, ToRandomState, ToStr1D
 
 # Functions whose parameters are annotated in the way that the "Typing conventions" in `CONTRIBUTING.md` describe.
 def _flag(copy: Bool) -> None: ...
@@ -17,6 +17,7 @@ def _labels(y: ToLabel1D) -> None: ...
 def _names(feature_names: ToStr1D) -> None: ...
 def _sparse(X: Sparse) -> None: ...
 def _data(X: onp.ToFloat2D | Sparse) -> None: ...
+def _targets(y: ToFloat1D2D) -> None: ...
 
 X: onp.Array2D[np.float64]
 y: onp.Array1D[np.int64]
@@ -191,6 +192,31 @@ _data([["a", "b"]])  # type: ignore[list-item]  # pyright: ignore[reportArgument
 _data(y_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _data(0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _data(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# ToFloat1D2D
+
+_targets(y)
+_targets(X)
+_targets([0.5, 1.5])
+_targets((0, 1, 1))
+_targets(range(3))
+_targets([[0.5, 1.5], [2.5, 3.5]])
+_targets([y, y])
+# the rows of a list can hold different kinds of numbers
+_targets([[0.5, 1.5], [0, 1]])
+_targets([[0.5, 1], [-1, 1], [7, -6]])
+# NOTE: A list that mixes numbers and rows is accepted as well, see the note in `sklearn-stubs/_typing.pyi`.
+_targets([0.5, [1.5, 2.5]])
+
+# there are at most two dimensions, and the values are numeric
+_targets([[[0.5, 1.5]]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_targets(["a", "b"])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_targets([["a", "b"]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_targets(y_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_targets(X_csr_matrix)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_targets(0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_targets(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # An estimator stores its parameters as they are, so its attributes are annotated in the same way. These can be used like

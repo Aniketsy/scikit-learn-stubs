@@ -7,16 +7,18 @@
 
 ## Status
 
-|                      |                                                                                                                                        |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| scikit-learn         | 1.10                                                                                                                                   |
-| Python               | 3.12, 3.13, and 3.14                                                                                                                   |
-| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                                                                |
-| Stubbed so far       | `sklearn.base`, `sklearn.callback`, `sklearn.exceptions`, `sklearn.utils.metadata_routing`, and parts of `sklearn` and `sklearn.utils` |
+|                      |                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| scikit-learn         | 1.10                                                                                                                                                       |
+| Python               | 3.12, 3.13, and 3.14                                                                                                                                       |
+| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                                                                                    |
+| Stubbed so far       | `sklearn.base`, `sklearn.callback`, `sklearn.exceptions`, `sklearn.utils.metadata_routing`, and parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` |
 
-The parts of `sklearn` and `sklearn.utils` that have been stubbed so far are:
+The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been stubbed so far are:
 
 - `sklearn`: `__version__`, `clone`, `config_context`, `get_config`, `set_config`, and `show_versions`
+- `sklearn.metrics`: the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the
+  14 other functions of `sklearn.metrics._regression`
 - `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags
   (`Tags`, `InputTags`, `TargetTags`, `TransformerTags`, `ClassifierTags`, and `RegressorTags`)
 
@@ -32,9 +34,9 @@ the type-checker:
   modules that it does not find as `Any` (so `sklearn.linear_model.LogisticRegression` is `Any` as well), and reports
   an error if one of them is imported directly.
 
-The names that are missing in `sklearn.utils` itself are treated as `Any` by all type-checkers, and are not included
-in a `from sklearn.utils import *`. Likewise, a `from sklearn import *` does not include the submodules that have not
-been stubbed yet.
+The names that are missing in `sklearn.metrics` and in `sklearn.utils` themselves are treated as `Any` by all
+type-checkers, and are not included in a `from sklearn.metrics import *` or a `from sklearn.utils import *`. Likewise,
+a `from sklearn import *` does not include the submodules that have not been stubbed yet.
 
 ## Installation
 

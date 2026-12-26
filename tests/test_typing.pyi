@@ -4,7 +4,7 @@ import numpy as np
 import optype.numpy as onp
 import scipy.sparse as sp
 
-from sklearn._typing import Bool, Float, Int, Label, Sparse, ToFloat1D2D, ToLabel1D, ToRandomState, ToStr1D
+from sklearn._typing import Bool, Float, Int, Label, Sparse, ToFloat1D2D, ToLabel1D, ToLabel1DOrIndicator, ToRandomState, ToStr1D
 
 # Functions whose parameters are annotated in the way that the "Typing conventions" in `CONTRIBUTING.md` describe.
 def _flag(copy: Bool) -> None: ...
@@ -14,6 +14,7 @@ def _verbose(verbose: Int | Bool) -> None: ...
 def _random_state(random_state: ToRandomState | None) -> None: ...
 def _label(pos_label: Label) -> None: ...
 def _labels(y: ToLabel1D) -> None: ...
+def _labels_or_indicator(y: ToLabel1DOrIndicator) -> None: ...
 def _names(feature_names: ToStr1D) -> None: ...
 def _sparse(X: Sparse) -> None: ...
 def _data(X: onp.ToFloat2D | Sparse) -> None: ...
@@ -145,6 +146,36 @@ _labels([[0, 1], [1, 0]])  # type: ignore[list-item]  # pyright: ignore[reportAr
 _labels([0, None, 1])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _labels(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _labels(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# ToLabel1DOrIndicator
+
+_labels_or_indicator(y)
+_labels_or_indicator(y_str)
+_labels_or_indicator(y_object)
+_labels_or_indicator([0, 1, 1])
+_labels_or_indicator([True, False, True])
+_labels_or_indicator(["spam", "ham", "spam"])
+_labels_or_indicator(range(3))
+# a label indicator matrix has a row for each sample, and a column for each label
+_labels_or_indicator(X > 0.5)
+_labels_or_indicator([[0, 1], [1, 1]])
+_labels_or_indicator([[True, False], [True, True]])
+_labels_or_indicator([y, y])
+# the rows of a list can hold different kinds of numbers
+_labels_or_indicator([[0, 1.0], [1, 1]])
+_labels_or_indicator([[0, 1], [True, False]])
+# NOTE: A list that mixes labels and rows is accepted as well, see the note in `sklearn-stubs/_typing.pyi`.
+_labels_or_indicator([0, [1, 1]])
+
+# the labels of an indicator matrix are numbers, and there are at most two dimensions
+_labels_or_indicator([["spam", "ham"], ["ham", "spam"]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_or_indicator([[[0, 1]]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_or_indicator(y_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_or_indicator([0, None, 1])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_or_indicator(X_csr_matrix)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_or_indicator(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_or_indicator(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # ToStr1D

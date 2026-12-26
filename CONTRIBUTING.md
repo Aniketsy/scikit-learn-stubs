@@ -141,22 +141,26 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
 
 ### Data
 
-| Documented as                                                  | Annotation                |
-| -------------------------------------------------------------- | ------------------------- |
-| `array-like of shape (n_samples, n_features)`                  | `onp.ToFloat2D`           |
-| `{array-like, sparse matrix} of shape (n_samples, n_features)` | `onp.ToFloat2D \| Sparse` |
-| `sparse matrix of shape (n_samples, n_features)`               | `Sparse`                  |
-| `array-like of shape (n_samples,)`, with numbers               | `onp.ToFloat1D`           |
-| `array-like of shape (n_samples,) or (n_samples, n_outputs)`   | `ToFloat1D2D`             |
-| `array-like of shape (n_samples,)`, with class labels          | `ToLabel1D`               |
-| `array-like of str`                                            | `ToStr1D`                 |
+| Documented as                                                  | Annotation                       |
+| -------------------------------------------------------------- | -------------------------------- |
+| `array-like of shape (n_samples, n_features)`                  | `onp.ToFloat2D`                  |
+| `{array-like, sparse matrix} of shape (n_samples, n_features)` | `onp.ToFloat2D \| Sparse`        |
+| `sparse matrix of shape (n_samples, n_features)`               | `Sparse`                         |
+| `array-like of shape (n_samples,)`, with numbers               | `onp.ToFloat1D`                  |
+| `array-like of shape (n_samples,) or (n_samples, n_outputs)`   | `ToFloat1D2D`                    |
+| `array-like of shape (n_samples,)`, with class labels          | `ToLabel1D`                      |
+| `1d array-like, or label indicator array`                      | `ToLabel1DOrIndicator`           |
+| `1d array-like, or label indicator array / sparse matrix`      | `ToLabel1DOrIndicator \| Sparse` |
+| `array-like of str`                                            | `ToStr1D`                        |
 
 - These accept the lists, tuples and arrays of numbers, and the dataframes and series of
   pandas and polars. Use the variants without `Strict` in their name, which do not look
   at the number of dimensions of an array, only at how deep a list is nested.
 - Use `ToFloat1D2D` for data with one or two dimensions, and not the union
   `onp.ToFloat1D | onp.ToFloat2D`. With that union, mypy rejects a list of lists whose
-  rows hold different kinds of numbers, like `[[0.5, 1.5], [0, 1]]`.
+  rows hold different kinds of numbers, like `[[0.5, 1.5], [0, 1]]`. For the same reason,
+  use `ToLabel1DOrIndicator` for the targets of a classifier that can also be a label
+  indicator matrix, and not the union `ToLabel1D | onp.ToFloat2D`.
 - They are not the same as `numpy.typing.ArrayLike`, which also holds strings, scalars,
   and arrays of any dtype: a value that is annotated as `ArrayLike` is rejected by them.
   A subclass can also not override a method that is annotated with these types with one

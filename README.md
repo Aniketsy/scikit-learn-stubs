@@ -17,8 +17,11 @@
 The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been stubbed so far are:
 
 - `sklearn`: `__version__`, `clone`, `config_context`, `get_config`, `set_config`, and `show_versions`
-- `sklearn.metrics`: the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the
-  14 other functions of `sklearn.metrics._regression`
+- `sklearn.metrics`:
+  - the classification metrics, which are `accuracy_score`, `f1_score`, `confusion_matrix`, `classification_report`,
+    and the 17 other functions of `sklearn.metrics._classification`
+  - the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the 14 other
+    functions of `sklearn.metrics._regression`
 - `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags
   (`Tags`, `InputTags`, `TargetTags`, `TransformerTags`, `ClassifierTags`, and `RegressorTags`)
 

@@ -1,5 +1,28 @@
 from _typeshed import Incomplete
 
+from ._classification import (
+    accuracy_score,
+    balanced_accuracy_score,
+    brier_score_loss,
+    class_likelihood_ratios,
+    classification_report,
+    cohen_kappa_score,
+    confusion_matrix,
+    d2_brier_score,
+    d2_log_loss_score,
+    f1_score,
+    fbeta_score,
+    hamming_loss,
+    hinge_loss,
+    jaccard_score,
+    log_loss,
+    matthews_corrcoef,
+    multilabel_confusion_matrix,
+    precision_recall_fscore_support,
+    precision_score,
+    recall_score,
+    zero_one_loss,
+)
 from ._regression import (
     d2_absolute_error_score,
     d2_pinball_score,
@@ -21,10 +44,26 @@ from ._regression import (
 )
 
 __all__ = [
+    "accuracy_score",
+    "balanced_accuracy_score",
+    "brier_score_loss",
+    "class_likelihood_ratios",
+    "classification_report",
+    "cohen_kappa_score",
+    "confusion_matrix",
     "d2_absolute_error_score",
+    "d2_brier_score",
+    "d2_log_loss_score",
     "d2_pinball_score",
     "d2_tweedie_score",
     "explained_variance_score",
+    "f1_score",
+    "fbeta_score",
+    "hamming_loss",
+    "hinge_loss",
+    "jaccard_score",
+    "log_loss",
+    "matthews_corrcoef",
     "max_error",
     "mean_absolute_error",
     "mean_absolute_percentage_error",
@@ -35,9 +74,14 @@ __all__ = [
     "mean_squared_log_error",
     "mean_tweedie_deviance",
     "median_absolute_error",
+    "multilabel_confusion_matrix",
+    "precision_recall_fscore_support",
+    "precision_score",
     "r2_score",
+    "recall_score",
     "root_mean_squared_error",
     "root_mean_squared_log_error",
+    "zero_one_loss",
 ]
 
 # Marks this stub as incomplete, so that the names that aren't stubbed yet resolve to `Any`.

@@ -9,7 +9,18 @@ import optype.numpy as onp
 import optype.numpy.compat as npc
 import scipy.sparse as sp
 
-__all__ = ["Bool", "Float", "Int", "Label", "Sparse", "ToFloat1D2D", "ToLabel1D", "ToRandomState", "ToStr1D"]
+__all__ = [
+    "Bool",
+    "Float",
+    "Int",
+    "Label",
+    "Sparse",
+    "ToFloat1D2D",
+    "ToLabel1D",
+    "ToLabel1DOrIndicator",
+    "ToRandomState",
+    "ToStr1D",
+]
 
 ###
 # Scalars
@@ -49,6 +60,16 @@ type ToFloat1D2D = onp.CanArrayND[npc.floating | npc.integer | np.bool] | Sequen
 
 # `array-like of shape (n_samples,)` that holds class labels, which are numbers, booleans or strings
 type ToLabel1D = onp.ToArray1D[float | str, npc.floating | npc.integer | np.bool | np.str_ | np.object_]
+
+# `1d array-like, or label indicator array`: the class label of each sample, or for multilabel targets a label indicator
+# matrix, which has a row for each sample that marks the labels of that sample with a 1
+# NOTE: This is not `ToLabel1D | onp.ToFloat2D`, for the same reason as `ToFloat1D2D`: with that union, mypy rejects an
+# indicator matrix whose rows hold different kinds of numbers, e.g. `[[0, 1.0], [1, 1]]`. This is one sequence instead,
+# which holds either the labels or the rows. It therefore also accepts a list that mixes the two.
+type ToLabel1DOrIndicator = (
+    onp.CanArrayND[npc.floating | npc.integer | np.bool | np.str_ | np.object_]
+    | Sequence[float | str | npc.floating | npc.integer | np.bool | np.str_ | np.object_ | onp.ToFloat1D]
+)
 
 # `array-like of str`, e.g. the names of the features
 # NOTE: This is not `onp.ToArray1D[str, np.object_ | np.str_]`, because that also accepts the sequences that mix `str` with

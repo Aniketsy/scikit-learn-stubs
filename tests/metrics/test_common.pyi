@@ -7,8 +7,31 @@ y_true: list[float]
 y_pred: list[float]
 
 ###
-# A star-import brings the metrics that have been stubbed so far.
+# A star-import brings the metrics that have been stubbed so far: those for classification,
 
+assert_type(accuracy_score(y_true, y_pred), float)
+assert_type(balanced_accuracy_score(y_true, y_pred), float)
+assert_type(brier_score_loss(y_true, y_pred), float)
+assert_type(class_likelihood_ratios(y_true, y_pred), tuple[float, float])
+assert_type(classification_report(y_true, y_pred), str)
+assert_type(cohen_kappa_score(y_true, y_pred), float)
+assert_type(confusion_matrix(y_true, y_pred).shape, tuple[int, int])
+assert_type(d2_brier_score(y_true, y_pred), float)
+assert_type(d2_log_loss_score(y_true, y_pred), float)
+assert_type(f1_score(y_true, y_pred), float)
+assert_type(fbeta_score(y_true, y_pred, beta=0.5), float)
+assert_type(hamming_loss(y_true, y_pred), float)
+assert_type(hinge_loss(y_true, y_pred), float)
+assert_type(jaccard_score(y_true, y_pred), float)
+assert_type(log_loss(y_true, y_pred), float)
+assert_type(matthews_corrcoef(y_true, y_pred), float)
+assert_type(multilabel_confusion_matrix(y_true, y_pred).shape, tuple[int, int, int])
+assert_type(precision_recall_fscore_support(y_true, y_pred, average="binary"), tuple[float, float, float, None])
+assert_type(precision_score(y_true, y_pred), float)
+assert_type(recall_score(y_true, y_pred), float)
+assert_type(zero_one_loss(y_true, y_pred), float)
+
+# and those for regression.
 assert_type(d2_absolute_error_score(y_true, y_pred), float)
 assert_type(d2_pinball_score(y_true, y_pred), float)
 assert_type(d2_tweedie_score(y_true, y_pred), float)
@@ -28,14 +51,16 @@ assert_type(root_mean_squared_error(y_true, y_pred), float)
 assert_type(root_mean_squared_log_error(y_true, y_pred), float)
 
 # the same functions as attributes of the module
+assert_type(sklearn.metrics.accuracy_score(y_true, y_pred), float)
+assert_type(sklearn.metrics.f1_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.r2_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.mean_squared_error(y_true, y_pred), float)
 
 ###
 # The metrics that have not been stubbed yet are not included in a star-import.
 
-accuracy_score  # type: ignore[name-defined]  # pyright: ignore[reportUndefinedVariable]  # pyrefly: ignore[unknown-name]
+roc_auc_score  # type: ignore[name-defined]  # pyright: ignore[reportUndefinedVariable]  # pyrefly: ignore[unknown-name]
 
 # they are `Any` if they are used as attributes of the module, and so is every other name that is missing
-assert_type(sklearn.metrics.accuracy_score, Any)
+assert_type(sklearn.metrics.roc_auc_score, Any)
 assert_type(sklearn.metrics.does_not_exist, Any)

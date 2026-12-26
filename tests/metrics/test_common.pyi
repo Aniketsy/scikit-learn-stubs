@@ -55,6 +55,15 @@ assert_type(silhouette_samples(Y_score, y_pred).shape, tuple[int])
 assert_type(silhouette_score(Y_score, y_pred), float)
 assert_type(v_measure_score(y_true, y_pred), float)
 
+# the distances and the kernels between pairs of samples,
+assert_type(euclidean_distances(Y_score).shape, tuple[int, int])
+assert_type(nan_euclidean_distances(Y_score).shape, tuple[int, int])
+assert_type(pairwise_distances(Y_score).shape, tuple[int, int])
+assert_type(pairwise_distances_argmin(Y_score, Y_score).shape, tuple[int])
+assert_type(pairwise_distances_argmin_min(Y_score, Y_score)[0].shape, tuple[int])
+assert_type(next(pairwise_distances_chunked(Y_score)).shape, tuple[int, int])
+assert_type(pairwise_kernels(Y_score).shape, tuple[int, int])
+
 # those for ranking,
 assert_type(auc(y_true, y_pred), float)
 assert_type(average_precision_score(y_true, y_pred), float)
@@ -97,6 +106,7 @@ assert_type(sklearn.metrics.r2_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.roc_auc_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.mean_squared_error(y_true, y_pred), float)
 assert_type(sklearn.metrics.silhouette_score(Y_score, y_pred), float)
+assert_type(sklearn.metrics.pairwise_distances(Y_score).shape, tuple[int, int])
 
 # `sklearn.metrics` imports its submodule for the clustering metrics, which is part of a star-import as well
 assert_type(sklearn.metrics.cluster.adjusted_rand_score(y_true, y_pred), float)

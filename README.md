@@ -20,6 +20,8 @@ The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been st
 - `sklearn.metrics`:
   - the classification metrics, which are `accuracy_score`, `f1_score`, `confusion_matrix`, `classification_report`,
     and the 17 other functions of `sklearn.metrics._classification`
+  - the ranking metrics, which are `roc_auc_score`, `roc_curve`, `precision_recall_curve`, `average_precision_score`,
+    and the 10 other functions of `sklearn.metrics._ranking`
   - the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the 14 other
     functions of `sklearn.metrics._regression`
 - `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags

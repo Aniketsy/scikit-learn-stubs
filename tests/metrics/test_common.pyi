@@ -5,6 +5,9 @@ from sklearn.metrics import *
 
 y_true: list[float]
 y_pred: list[float]
+# multilabel targets, and the score of each label
+Y_true: list[list[float]]
+Y_score: list[list[float]]
 
 ###
 # A star-import brings the metrics that have been stubbed so far: those for classification,
@@ -31,6 +34,22 @@ assert_type(precision_score(y_true, y_pred), float)
 assert_type(recall_score(y_true, y_pred), float)
 assert_type(zero_one_loss(y_true, y_pred), float)
 
+# those for ranking,
+assert_type(auc(y_true, y_pred), float)
+assert_type(average_precision_score(y_true, y_pred), float)
+assert_type(confusion_matrix_at_thresholds(y_true, y_pred)[0].shape, tuple[int])
+assert_type(coverage_error(Y_true, Y_score), float)
+assert_type(dcg_score(Y_true, Y_score), float)
+assert_type(det_curve(y_true, y_pred)[0].shape, tuple[int])
+assert_type(label_ranking_average_precision_score(Y_true, Y_score), float)
+assert_type(label_ranking_loss(Y_true, Y_score), float)
+assert_type(metric_at_thresholds(y_true, y_pred, accuracy_score)[1].shape, tuple[int])
+assert_type(ndcg_score(Y_true, Y_score), float)
+assert_type(precision_recall_curve(y_true, y_pred)[0].shape, tuple[int])
+assert_type(roc_auc_score(y_true, y_pred), float)
+assert_type(roc_curve(y_true, y_pred)[0].shape, tuple[int])
+assert_type(top_k_accuracy_score(y_true, y_pred), float)
+
 # and those for regression.
 assert_type(d2_absolute_error_score(y_true, y_pred), float)
 assert_type(d2_pinball_score(y_true, y_pred), float)
@@ -54,13 +73,14 @@ assert_type(root_mean_squared_log_error(y_true, y_pred), float)
 assert_type(sklearn.metrics.accuracy_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.f1_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.r2_score(y_true, y_pred), float)
+assert_type(sklearn.metrics.roc_auc_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.mean_squared_error(y_true, y_pred), float)
 
 ###
 # The metrics that have not been stubbed yet are not included in a star-import.
 
-roc_auc_score  # type: ignore[name-defined]  # pyright: ignore[reportUndefinedVariable]  # pyrefly: ignore[unknown-name]
+ConfusionMatrixDisplay  # type: ignore[name-defined]  # pyright: ignore[reportUndefinedVariable]  # pyrefly: ignore[unknown-name]
 
 # they are `Any` if they are used as attributes of the module, and so is every other name that is missing
-assert_type(sklearn.metrics.roc_auc_score, Any)
+assert_type(sklearn.metrics.ConfusionMatrixDisplay, Any)
 assert_type(sklearn.metrics.does_not_exist, Any)

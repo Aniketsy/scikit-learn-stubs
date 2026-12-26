@@ -7,12 +7,12 @@
 
 ## Status
 
-|                      |                                                                                                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| scikit-learn         | 1.10                                                                                                                                                       |
-| Python               | 3.12, 3.13, and 3.14                                                                                                                                       |
-| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                                                                                    |
-| Stubbed so far       | `sklearn.base`, `sklearn.callback`, `sklearn.exceptions`, `sklearn.utils.metadata_routing`, and parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` |
+|                      |                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| scikit-learn         | 1.10                                                                                                                                                                                  |
+| Python               | 3.12, 3.13, and 3.14                                                                                                                                                                  |
+| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                                                                                                               |
+| Stubbed so far       | `sklearn.base`, `sklearn.callback`, `sklearn.exceptions`, `sklearn.metrics.cluster`, `sklearn.utils.metadata_routing`, and parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` |
 
 The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been stubbed so far are:
 
@@ -20,6 +20,8 @@ The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been st
 - `sklearn.metrics`:
   - the classification metrics, which are `accuracy_score`, `f1_score`, `confusion_matrix`, `classification_report`,
     and the 17 other functions of `sklearn.metrics._classification`
+  - the clustering metrics, which are `silhouette_score`, `adjusted_rand_score`, `normalized_mutual_info_score`,
+    and the 13 other functions that it imports from `sklearn.metrics.cluster`
   - the ranking metrics, which are `roc_auc_score`, `roc_curve`, `precision_recall_curve`, `average_precision_score`,
     and the 10 other functions of `sklearn.metrics._ranking`
   - the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the 14 other

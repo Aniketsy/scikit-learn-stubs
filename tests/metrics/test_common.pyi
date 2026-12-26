@@ -8,6 +8,9 @@ y_pred: list[float]
 # multilabel targets, and the score of each label
 Y_true: list[list[float]]
 Y_score: list[list[float]]
+# two sets of biclusters: the indicators of the rows and of the columns
+biclusters_a: tuple[list[list[bool]], list[list[bool]]]
+biclusters_b: tuple[list[list[bool]], list[list[bool]]]
 
 ###
 # A star-import brings the metrics that have been stubbed so far: those for classification,
@@ -33,6 +36,24 @@ assert_type(precision_recall_fscore_support(y_true, y_pred, average="binary"), t
 assert_type(precision_score(y_true, y_pred), float)
 assert_type(recall_score(y_true, y_pred), float)
 assert_type(zero_one_loss(y_true, y_pred), float)
+
+# those for clustering,
+assert_type(adjusted_mutual_info_score(y_true, y_pred), float)
+assert_type(adjusted_rand_score(y_true, y_pred), float)
+assert_type(calinski_harabasz_score(Y_score, y_pred), float)
+assert_type(completeness_score(y_true, y_pred), float)
+assert_type(consensus_score(biclusters_a, biclusters_b), float)
+assert_type(davies_bouldin_score(Y_score, y_pred), float)
+assert_type(fowlkes_mallows_score(y_true, y_pred), float)
+assert_type(homogeneity_completeness_v_measure(y_true, y_pred), tuple[float, float, float])
+assert_type(homogeneity_score(y_true, y_pred), float)
+assert_type(mutual_info_score(y_true, y_pred), float)
+assert_type(normalized_mutual_info_score(y_true, y_pred), float)
+assert_type(pair_confusion_matrix(y_true, y_pred).shape, tuple[int, int])
+assert_type(rand_score(y_true, y_pred), float)
+assert_type(silhouette_samples(Y_score, y_pred).shape, tuple[int])
+assert_type(silhouette_score(Y_score, y_pred), float)
+assert_type(v_measure_score(y_true, y_pred), float)
 
 # those for ranking,
 assert_type(auc(y_true, y_pred), float)
@@ -75,6 +96,15 @@ assert_type(sklearn.metrics.f1_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.r2_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.roc_auc_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.mean_squared_error(y_true, y_pred), float)
+assert_type(sklearn.metrics.silhouette_score(Y_score, y_pred), float)
+
+# `sklearn.metrics` imports its submodule for the clustering metrics, which is part of a star-import as well
+assert_type(sklearn.metrics.cluster.adjusted_rand_score(y_true, y_pred), float)
+assert_type(cluster.adjusted_rand_score(y_true, y_pred), float)
+assert_type(cluster.contingency_matrix(y_true, y_pred).shape, tuple[int, int])
+# two of its functions are only there
+contingency_matrix  # type: ignore[name-defined]  # pyright: ignore[reportUndefinedVariable]  # pyrefly: ignore[unknown-name]
+expected_mutual_information  # type: ignore[name-defined]  # pyright: ignore[reportUndefinedVariable]  # pyrefly: ignore[unknown-name]
 
 ###
 # The metrics that have not been stubbed yet are not included in a star-import.

@@ -1,6 +1,3 @@
-from collections.abc import Callable
-from typing import Literal
-
 import numpy as np
 import optype.numpy as onp
 import optype.numpy.compat as npc
@@ -8,38 +5,9 @@ import scipy.sparse as sp
 
 from sklearn._typing import Int, Sparse, ToLabel1D, ToRandomState
 
-# The names in `sklearn.metrics.pairwise._VALID_METRICS`, and "precomputed" for a matrix of distances
-# TODO: move this to the stub of `sklearn.metrics.pairwise` once that exists
-type _Metric = Literal[
-    "euclidean",
-    "l2",
-    "l1",
-    "manhattan",
-    "cityblock",
-    "braycurtis",
-    "canberra",
-    "chebyshev",
-    "correlation",
-    "cosine",
-    "dice",
-    "hamming",
-    "jaccard",
-    "mahalanobis",
-    "minkowski",
-    "rogerstanimoto",
-    "russellrao",
-    "seuclidean",
-    "sokalsneath",
-    "sqeuclidean",
-    "yule",
-    "wminkowski",
-    "nan_euclidean",
-    "haversine",
-    "precomputed",
-]
-# A function that returns the distance between two samples. It is called with the two rows of `X`, which are arrays (or
-# sparse matrices with one row if `X` is sparse), and with the `**kwds`.
-type _MetricFunc = Callable[..., onp.ToFloat]
+# The name of a metric (or "precomputed" for a matrix of distances), and a function that returns the distance between two
+# samples
+from sklearn.metrics.pairwise import _Metric, _MetricFunc
 
 ###
 

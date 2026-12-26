@@ -29,3 +29,7 @@ sklearn\.callback\._base\.FitCallback\.on_fit_task_(begin|end)
 # NOTE: these entries are optional as well, because `--ignore-missing-stub` hides what they are for
 (sklearn\.(\w+\.)*\w+\.__test__)?
 (sklearn\.metrics\.cluster\._expected_mutual_info_fast\.gammaln)?
+
+# these take no arguments. Cython gives the `__init__` of an extension type the signature `(self, /, *args, **kwargs)`,
+# and stubtest wants the `*args` in the stub if no other parameter is there
+sklearn\.metrics\._dist_metrics\.(DistanceMetric|(Euclidean|Manhattan|Chebyshev)Distance)(32|64)\.__init__

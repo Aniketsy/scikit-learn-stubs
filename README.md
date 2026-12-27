@@ -22,6 +22,8 @@ The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been st
     and the 17 other functions of `sklearn.metrics._classification`
   - the clustering metrics, which are `silhouette_score`, `adjusted_rand_score`, `normalized_mutual_info_score`,
     and the 13 other functions that it imports from `sklearn.metrics.cluster`
+  - the distance metric objects, which are `DistanceMetric` and the metrics of `sklearn.metrics._dist_metrics` that
+    its `get_metric` returns
   - the pairwise metrics, which are `pairwise_distances`, `euclidean_distances`, `pairwise_kernels`, and the 4 other
     functions that it imports from `sklearn.metrics.pairwise`
   - the ranking metrics, which are `roc_auc_score`, `roc_curve`, `precision_recall_curve`, `average_precision_score`,

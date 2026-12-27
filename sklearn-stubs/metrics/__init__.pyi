@@ -24,6 +24,7 @@ from ._classification import (
     recall_score,
     zero_one_loss,
 )
+from ._dist_metrics import DistanceMetric
 from ._ranking import (
     auc,
     average_precision_score,
@@ -88,6 +89,7 @@ from .pairwise import (
 )
 
 __all__ = [
+    "DistanceMetric",
     "accuracy_score",
     "adjusted_mutual_info_score",
     "adjusted_rand_score",

@@ -1,82 +1,73 @@
 # scikit-learn-stubs
 
-**Type stubs for [scikit-learn](https://github.com/scikit-learn/scikit-learn)** (work in progress, unofficial).
+Unofficial type hints for [scikit-learn](https://github.com/scikit-learn/scikit-learn).
+
+scikit-learn does not ship with type information. This package adds it, so that your editor and type-checker know what
+each function accepts and returns. You don't have to change your code.
 
 > [!WARNING]
-> This project has only just started, and almost all of scikit-learn still has to be stubbed.
+> This is a work in progress. Most of scikit-learn is not typed yet, including models like `LogisticRegression`.
+> They will be typed here soon 😉
 
-## Status
+## Example
 
-|                      |                                                                                                                                                                                                                   |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| scikit-learn         | 1.10                                                                                                                                                                                                              |
-| Python               | 3.12, 3.13, and 3.14                                                                                                                                                                                              |
-| Tested type-checkers | mypy, basedpyright, basedpython, pyrefly, ty, and zuban                                                                                                                                                           |
-| Stubbed so far       | `sklearn.base`, `sklearn.callback`, `sklearn.exceptions`, `sklearn.metrics.cluster`, `sklearn.metrics.pairwise`, `sklearn.utils.metadata_routing`, and parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` |
+```python
+from sklearn.metrics import accuracy_score, confusion_matrix
 
-The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been stubbed so far are:
+y_true = [0, 1, 1]
+y_pred = [0, 1, 0]
 
-- `sklearn`: `__version__`, `clone`, `config_context`, `get_config`, `set_config`, and `show_versions`
-- `sklearn.metrics`:
-  - the classification metrics, which are `accuracy_score`, `f1_score`, `confusion_matrix`, `classification_report`,
-    and the 17 other functions of `sklearn.metrics._classification`
-  - the clustering metrics, which are `silhouette_score`, `adjusted_rand_score`, `normalized_mutual_info_score`,
-    and the 13 other functions that it imports from `sklearn.metrics.cluster`
-  - the distance metric objects, which are `DistanceMetric` and the metrics of `sklearn.metrics._dist_metrics` that
-    its `get_metric` returns
-  - the pairwise metrics, which are `pairwise_distances`, `euclidean_distances`, `pairwise_kernels`, and the 4 other
-    functions that it imports from `sklearn.metrics.pairwise`
-  - the ranking metrics, which are `roc_auc_score`, `roc_curve`, `precision_recall_curve`, `average_precision_score`,
-    and the 10 other functions of `sklearn.metrics._ranking`
-  - the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the 14 other
-    functions of `sklearn.metrics._regression`
-  - the scorers, which are `make_scorer`, `get_scorer`, `get_scorer_names`, `check_scoring`, and the scorer objects of
-    `sklearn.metrics._scorer` that these return
-- `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags
-  (`Tags`, `InputTags`, `TargetTags`, `TransformerTags`, `ClassifierTags`, and `RegressorTags`)
+score = accuracy_score(y_true, y_pred)  # float
+matrix = confusion_matrix(y_true, y_pred)  # 2-d array of integers
 
-The modules that have not been stubbed yet remain usable: `scikit-learn-stubs` is a
-[partial stub package](https://typing.python.org/en/latest/spec/distributing.html#partial-stub-packages),
-so type-checkers look in scikit-learn itself for the modules that are missing. How much they find there depends on
-the type-checker:
+# Mistakes are found before you run the code:
+accuracy_score(y_true)  # error: `y_pred` is missing
+confusion_matrix(y_true, y_pred, normalize="rows")  # error: use "true", "pred", or "all"
+```
 
-- basedpyright, ty, and zuban infer the types from the scikit-learn sources, and pyrefly uses the scikit-learn stubs
-  that it bundles.
-- mypy only finds a missing module if the package that it is in has been (partly) stubbed: it finds
-  `sklearn.linear_model` and `sklearn.utils.validation`, but not `sklearn.linear_model._logistic`. It treats the
-  modules that it does not find as `Any` (so `sklearn.linear_model.LogisticRegression` is `Any` as well), and reports
-  an error if one of them is imported directly.
-
-The names that are missing in `sklearn.metrics` and in `sklearn.utils` themselves are treated as `Any` by all
-type-checkers, and are not included in a `from sklearn.metrics import *` or a `from sklearn.utils import *`. Likewise,
-a `from sklearn import *` does not include the submodules that have not been stubbed yet.
+Without this package, mypy does not know the type of `score` and `matrix`, and does not report the two mistakes.
 
 ## Installation
 
-`scikit-learn-stubs` has not been released yet. It can be installed from a local clone of this repository:
+You need Python 3.12 or later, and scikit-learn 1.10. Install the package directly from GitHub:
 
 ```bash
-pip install .
+pip install git+https://github.com/Aniketsy/scikit-learn-stubs.git
 ```
 
-In case you haven't installed `scikit-learn` yet, both can be installed with:
+That's all: there is nothing to import. Run your type-checker as usual.
 
-```bash
-pip install ".[scikit-learn]"
-```
+> [!NOTE]
+> This package is not on PyPI yet.
 
-The stubs use [optype](https://github.com/jorenham/optype) for the types of array-likes, and
-[scipy-stubs](https://github.com/scipy/scipy-stubs) for those of sparse matrices. Both are installed along with
-`scikit-learn-stubs`, so type-checkers will then also use scipy-stubs for the scipy code of your own project.
+## What is typed
 
-## Versioning
+| Module                           | Typed so far                                   |
+| -------------------------------- | ---------------------------------------------- |
+| `sklearn.base`                   | everything                                     |
+| `sklearn.callback`               | everything                                     |
+| `sklearn.exceptions`             | everything                                     |
+| `sklearn.metrics.cluster`        | everything                                     |
+| `sklearn.metrics.pairwise`       | everything                                     |
+| `sklearn.utils.metadata_routing` | everything                                     |
+| `sklearn.metrics`                | 81 of 86 names, all but the `*Display` classes |
+| `sklearn.utils`                  | 10 of 34 names, like `Bunch` and `get_tags`    |
+| `sklearn`                        | all functions, like `clone` and `set_config`   |
 
-The version consists of four numbers: `{scikit-learn version}.{stubs version}`.
-The first three match the scikit-learn release that the stubs describe, and the fourth is specific to the stubs.
+You can still use the rest of scikit-learn, but your type-checker will know less about it. How much it knows depends on
+the type-checker.
+
+## How it is tested
+
+- Six type-checkers check the stubs: mypy, basedpyright, basedpython, pyrefly, ty, and zuban.
+- [stubtest](https://mypy.readthedocs.io/en/stable/stubtest.html) compares the stubs with the real scikit-learn.
+- The [type-tests](tests/README.md) check that the types are right, and that mistakes are reported.
+
+All of this runs on Python 3.12, 3.13, and 3.14.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to set up the development environment and for how the stubs are written and tested.
+Contributions are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started.
 
 ## Acknowledgements
 
@@ -84,4 +75,4 @@ The project setup is based on that of [scipy-stubs](https://github.com/scipy/sci
 
 ## License
 
-`scikit-learn-stubs` is distributed under the [BSD 3-Clause License](LICENSE), like scikit-learn itself.
+[BSD 3-Clause](LICENSE), like scikit-learn.

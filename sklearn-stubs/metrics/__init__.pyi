@@ -60,6 +60,7 @@ from ._regression import (
     root_mean_squared_error,
     root_mean_squared_log_error,
 )
+from ._scorer import check_scoring, get_scorer, get_scorer_names, make_scorer
 from .cluster import (
     adjusted_mutual_info_score,
     adjusted_rand_score,
@@ -98,6 +99,7 @@ __all__ = [
     "balanced_accuracy_score",
     "brier_score_loss",
     "calinski_harabasz_score",
+    "check_scoring",
     "class_likelihood_ratios",
     "classification_report",
     "cluster",
@@ -120,6 +122,8 @@ __all__ = [
     "f1_score",
     "fbeta_score",
     "fowlkes_mallows_score",
+    "get_scorer",
+    "get_scorer_names",
     "hamming_loss",
     "hinge_loss",
     "homogeneity_completeness_v_measure",
@@ -128,6 +132,7 @@ __all__ = [
     "label_ranking_average_precision_score",
     "label_ranking_loss",
     "log_loss",
+    "make_scorer",
     "matthews_corrcoef",
     "max_error",
     "mean_absolute_error",

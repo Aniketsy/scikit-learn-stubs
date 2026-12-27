@@ -1,8 +1,10 @@
 from typing import Any, assert_type
 
 import sklearn.metrics
+from sklearn.base import BaseEstimator
 from sklearn.metrics import *
 
+estimator: BaseEstimator
 y_true: list[float]
 y_pred: list[float]
 # multilabel targets, and the score of each label
@@ -84,7 +86,7 @@ assert_type(roc_auc_score(y_true, y_pred), float)
 assert_type(roc_curve(y_true, y_pred)[0].shape, tuple[int])
 assert_type(top_k_accuracy_score(y_true, y_pred), float)
 
-# and those for regression.
+# those for regression,
 assert_type(d2_absolute_error_score(y_true, y_pred), float)
 assert_type(d2_pinball_score(y_true, y_pred), float)
 assert_type(d2_tweedie_score(y_true, y_pred), float)
@@ -103,6 +105,12 @@ assert_type(r2_score(y_true, y_pred), float)
 assert_type(root_mean_squared_error(y_true, y_pred), float)
 assert_type(root_mean_squared_log_error(y_true, y_pred), float)
 
+# and the scorers, which score the predictions of an estimator with one of these metrics.
+assert_type(check_scoring(estimator, "neg_mean_squared_error")(estimator, Y_score, y_true), float)
+assert_type(get_scorer("accuracy")(estimator, Y_score, y_true), float)
+assert_type(get_scorer_names(), list[str])
+assert_type(make_scorer(fbeta_score, beta=0.5)(estimator, Y_score, y_true), float)
+
 # the same functions as attributes of the module
 assert_type(sklearn.metrics.accuracy_score(y_true, y_pred), float)
 assert_type(sklearn.metrics.f1_score(y_true, y_pred), float)
@@ -112,6 +120,8 @@ assert_type(sklearn.metrics.mean_squared_error(y_true, y_pred), float)
 assert_type(sklearn.metrics.silhouette_score(Y_score, y_pred), float)
 assert_type(sklearn.metrics.pairwise_distances(Y_score).shape, tuple[int, int])
 assert_type(sklearn.metrics.DistanceMetric.get_metric("euclidean").pairwise(Y_score).shape, tuple[int, int])
+assert_type(sklearn.metrics.make_scorer(sklearn.metrics.r2_score)(estimator, Y_score, y_true), float)
+assert_type(sklearn.metrics.get_scorer_names(), list[str])
 
 # `sklearn.metrics` imports its submodule for the clustering metrics, which is part of a star-import as well
 assert_type(sklearn.metrics.cluster.adjusted_rand_score(y_true, y_pred), float)

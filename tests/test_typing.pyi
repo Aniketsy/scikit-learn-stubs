@@ -1,10 +1,25 @@
-from typing import assert_type
+from typing import Self, assert_type
 
 import numpy as np
 import optype.numpy as onp
 import scipy.sparse as sp
 
-from sklearn._typing import Bool, Float, Int, Label, Sparse, ToFloat1D2D, ToLabel1D, ToLabel1DOrIndicator, ToRandomState, ToStr1D
+from sklearn._typing import (
+    Bool,
+    Estimator,
+    Float,
+    Int,
+    Label,
+    ScorerCallable,
+    ScorerName,
+    Sparse,
+    ToFloat1D2D,
+    ToLabel1D,
+    ToLabel1DOrIndicator,
+    ToRandomState,
+    ToStr1D,
+)
+from sklearn.base import BaseEstimator, RegressorMixin
 
 # Functions whose parameters are annotated in the way that the "Typing conventions" in `CONTRIBUTING.md` describe.
 def _flag(copy: Bool) -> None: ...
@@ -19,6 +34,9 @@ def _names(feature_names: ToStr1D) -> None: ...
 def _sparse(X: Sparse) -> None: ...
 def _data(X: onp.ToFloat2D | Sparse) -> None: ...
 def _targets(y: ToFloat1D2D) -> None: ...
+def _estimator(estimator: Estimator) -> None: ...
+def _scorer_name(scoring: ScorerName) -> None: ...
+def _scorer(scoring: ScorerCallable) -> None: ...
 
 X: onp.Array2D[np.float64]
 y: onp.Array1D[np.int64]
@@ -248,6 +266,148 @@ _targets(y_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentT
 _targets(X_csr_matrix)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _targets(0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _targets(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# Estimator
+
+# an estimator of scikit-learn inherits from `BaseEstimator`
+class _Regressor(RegressorMixin, BaseEstimator):
+    def fit(self, /, X: onp.ToFloat2D, y: onp.ToFloat1D) -> Self: ...
+
+# but it does not have to: all that is needed is the method, whatever its parameters are
+class _FitsWithWeights:
+    def fit(self, /, X: onp.ToFloat2D, y: onp.ToFloat1D, sample_weight: onp.ToFloat1D | None = None) -> Self: ...
+
+class _FitsWithoutTargets:
+    def fit(self, /, X: onp.ToFloat2D) -> None: ...
+
+class _OnlyPredicts:
+    def predict(self, /, X: onp.ToFloat2D) -> onp.Array1D[np.float64]: ...
+
+regressor: _Regressor
+# an estimator that is only known as a `BaseEstimator`, like an item of a list of several estimators is for mypy
+any_estimator: BaseEstimator
+mixin: RegressorMixin
+
+_estimator(regressor)
+_estimator(_FitsWithWeights())
+_estimator(_FitsWithoutTargets())
+# NOTE: `BaseEstimator` itself has no `fit`, but such a value is assumed to have one, see `sklearn-stubs/_typing.pyi`.
+_estimator(any_estimator)
+
+_estimator(_OnlyPredicts())  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# a mixin alone is not an estimator
+_estimator(mixin)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_estimator(X)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_estimator("regressor")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_estimator(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# ScorerName
+
+_scorer_name("accuracy")
+_scorer_name("neg_mean_squared_error")
+_scorer_name("roc_auc_ovr_weighted")
+# these are all of them: what `sklearn.metrics.get_scorer_names` returns
+all_scorer_names: list[ScorerName] = [
+    "accuracy",
+    "adjusted_mutual_info_score",
+    "adjusted_rand_score",
+    "average_precision",
+    "balanced_accuracy",
+    "completeness_score",
+    "d2_absolute_error_score",
+    "d2_brier_score",
+    "d2_log_loss_score",
+    "explained_variance",
+    "f1",
+    "f1_macro",
+    "f1_micro",
+    "f1_samples",
+    "f1_weighted",
+    "fowlkes_mallows_score",
+    "homogeneity_score",
+    "jaccard",
+    "jaccard_macro",
+    "jaccard_micro",
+    "jaccard_samples",
+    "jaccard_weighted",
+    "matthews_corrcoef",
+    "mutual_info_score",
+    "neg_brier_score",
+    "neg_log_loss",
+    "neg_max_error",
+    "neg_mean_absolute_error",
+    "neg_mean_absolute_percentage_error",
+    "neg_mean_gamma_deviance",
+    "neg_mean_poisson_deviance",
+    "neg_mean_squared_error",
+    "neg_mean_squared_log_error",
+    "neg_median_absolute_error",
+    "neg_negative_likelihood_ratio",
+    "neg_root_mean_squared_error",
+    "neg_root_mean_squared_log_error",
+    "normalized_mutual_info_score",
+    "positive_likelihood_ratio",
+    "precision",
+    "precision_macro",
+    "precision_micro",
+    "precision_samples",
+    "precision_weighted",
+    "r2",
+    "rand_score",
+    "recall",
+    "recall_macro",
+    "recall_micro",
+    "recall_samples",
+    "recall_weighted",
+    "roc_auc",
+    "roc_auc_ovo",
+    "roc_auc_ovo_weighted",
+    "roc_auc_ovr",
+    "roc_auc_ovr_weighted",
+    "top_k_accuracy",
+    "v_measure_score",
+]
+
+# the name of a metric is not always the name of its scorer
+_scorer_name("mean_squared_error")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer_name("f1_score")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer_name("acuracy")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer_name("Accuracy")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# a `str` that is not known to be one of the names
+_scorer_name(str(y_str[0]))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer_name(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# ScorerCallable
+
+def _score(estimator: BaseEstimator, X: onp.ToFloat2D, y: onp.ToFloat1D) -> float: ...
+def _scores(estimator: BaseEstimator, X: onp.ToFloat2D, y: onp.ToFloat1D) -> dict[str, float]: ...
+def _score_with_weights(
+    estimator: BaseEstimator, X: onp.ToFloat2D, y: onp.ToFloat1D, sample_weight: onp.ToFloat1D | None = None
+) -> float: ...
+def _score_without_targets(estimator: BaseEstimator, X: onp.ToFloat2D, y: None = None, **metadata: object) -> np.float64: ...
+def _score_data_only(estimator: BaseEstimator, X: onp.ToFloat2D) -> float: ...
+def _metric(y_true: onp.ToFloat1D, y_pred: onp.ToFloat1D) -> float: ...
+def _metric_with_weights(
+    y_true: onp.ToFloat1D, y_pred: onp.ToFloat1D, *, sample_weight: onp.ToFloat1D | None = None
+) -> float: ...
+
+_scorer(_score)
+_scorer(_scores)
+_scorer(_score_with_weights)
+_scorer(_score_without_targets)
+_scorer(lambda estimator, X, y: 0.5)
+
+# a scorer is called with the estimator, the data and the targets
+_scorer(_score_data_only)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer(lambda estimator, X: 0.5)  # type: ignore[misc, arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# a metric is not a scorer: it has to be turned into one with `make_scorer`
+_scorer(_metric)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer(_metric_with_weights)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer("accuracy")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # An estimator stores its parameters as they are, so its attributes are annotated in the same way. These can be used like

@@ -30,6 +30,11 @@ sklearn\.callback\._base\.FitCallback\.on_fit_task_(begin|end)
 (sklearn\.(\w+\.)*\w+\.__test__)?
 (sklearn\.metrics\.cluster\._expected_mutual_info_fast\.gammaln)?
 
+# not part of the module: the loop that builds the scorers of "precision", "recall", "f1" and "jaccard" leaves its
+# variables behind as module-level names
+# NOTE: this entry is optional as well, because `--ignore-missing-stub` hides what it is for
+(sklearn\.metrics\._scorer\.(name|metric|average|qualified_name))?
+
 # these take no arguments. Cython gives the `__init__` of an extension type the signature `(self, /, *args, **kwargs)`,
 # and stubtest wants the `*args` in the stub if no other parameter is there
 sklearn\.metrics\._dist_metrics\.(DistanceMetric|(Euclidean|Manhattan|Chebyshev)Distance)(32|64)\.__init__

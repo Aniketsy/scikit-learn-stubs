@@ -1,13 +1,18 @@
 import dataclasses
 import uuid
+from collections.abc import Mapping
 from typing import Any, Literal, assert_type
 
 import numpy as np
 import optype.numpy as onp
 
+from sklearn._typing import ScorerCallable
 from sklearn.base import BaseEstimator
 from sklearn.callback import CallbackContext, FitCallback, ScoringMonitor, ScoringMonitorLog
+from sklearn.callback._scoring_monitor import _convert_to_multiscorer, _get_scorers
 from sklearn.callback._testing.estimators import MaxIterEstimator, MetaEstimator, WhileEstimator
+from sklearn.metrics import make_scorer
+from sklearn.metrics._scorer import _MultimetricScorer
 from sklearn.utils.metadata_routing import MetadataRouter
 
 # a scorer is called with the estimator and the data, and returns a score, or several scores by name
@@ -59,6 +64,29 @@ ScoringMonitor(scoring_val=[_score, _scores])  # type: ignore[list-item]  # pyri
 ScoringMonitor(scoring_val=_metric)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 ScoringMonitor(scoring_val={"accuracy": _metric})  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-assignment]
 ScoringMonitor(scoring="accuracy")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+# a scoring is turned into a scorer of several scores, unless it is a plain callable or a string that disables it
+assert_type(monitor._scorers, dict[str, _MultimetricScorer | ScorerCallable | str])
+assert_type(_convert_to_multiscorer("accuracy"), _MultimetricScorer | ScorerCallable | str)
+assert_type(_convert_to_multiscorer("no_val_score"), _MultimetricScorer | ScorerCallable | str)
+assert_type(_convert_to_multiscorer(["accuracy", "neg_log_loss"]), _MultimetricScorer | ScorerCallable | str)
+assert_type(_convert_to_multiscorer({"accuracy": "accuracy", "custom": _score}), _MultimetricScorer | ScorerCallable | str)
+assert_type(_convert_to_multiscorer(_score), _MultimetricScorer | ScorerCallable | str)
+assert_type(_convert_to_multiscorer(scoring=make_scorer(_metric)), _MultimetricScorer | ScorerCallable | str)
+# the scorers of such a scoring by name
+assert_type(_get_scorers(monitor._scorers["train"]), Mapping[str, ScorerCallable | str])
+assert_type(_get_scorers(_convert_to_multiscorer(["accuracy", "neg_log_loss"])), Mapping[str, ScorerCallable | str])
+assert_type(_get_scorers(scoring=_score), Mapping[str, ScorerCallable | str])
+assert_type(_get_scorers("no_train_score"), Mapping[str, ScorerCallable | str])
+
+_convert_to_multiscorer()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+_convert_to_multiscorer(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_convert_to_multiscorer(_metric)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_convert_to_multiscorer({"accuracy", "neg_log_loss"})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_get_scorers()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+_get_scorers(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_get_scorers(["accuracy", "neg_log_loss"])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_get_scorers(_metric)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 # it is a callback that is not propagated to the sub-estimators
 callbacks: list[FitCallback] = [monitor]

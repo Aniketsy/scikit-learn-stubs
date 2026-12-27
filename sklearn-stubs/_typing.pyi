@@ -2,18 +2,24 @@
 # It holds the types that the stubs share, so that the same kind of argument is annotated in the same way everywhere, see
 # the "Typing conventions" in `CONTRIBUTING.md`. It has no stable API.
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from typing import Any, Literal, Protocol, type_check_only
 
 import numpy as np
 import optype.numpy as onp
 import optype.numpy.compat as npc
 import scipy.sparse as sp
 
+from sklearn.base import BaseEstimator
+
 __all__ = [
     "Bool",
+    "Estimator",
     "Float",
     "Int",
     "Label",
+    "ScorerCallable",
+    "ScorerName",
     "Sparse",
     "ToFloat1D2D",
     "ToLabel1D",
@@ -76,3 +82,93 @@ type ToLabel1DOrIndicator = (
 # numpy scalars, which `numpy.typing.ArrayLike` does not. An override of `get_feature_names_out` that annotates
 # `input_features` as `ArrayLike` would then be reported as incompatible.
 type ToStr1D = Sequence[str] | onp.CanArrayND[np.object_ | np.str_]
+
+###
+# Estimators
+#
+# scikit-learn does not require that an estimator inherits from `BaseEstimator`. Where it is passed as an argument, the
+# `HasMethods` constraint only checks that it has the methods that are needed.
+
+@type_check_only
+class _HasFit(Protocol):
+    def fit(self, /, *args: Any, **kwargs: Any) -> Any: ...
+
+# `estimator object implementing 'fit'`: the constraint `HasMethods("fit")`
+# NOTE: This is not the protocol alone, although `BaseEstimator` itself has no `fit`. A `BaseEstimator` is what mypy infers
+# for the items of a list or of a `dict` that holds several estimators, e.g. in `for model in [Ridge(), Lasso()]`, and it
+# is how a function that takes any estimator is often annotated. Such a value is assumed to have the method.
+type Estimator = BaseEstimator | _HasFit
+
+###
+# Scoring
+#
+# A `scoring` parameter accepts the name of a scorer or a scorer, and for several scores a list of names, or a `dict` of
+# names or scorers.
+
+# `str`: the name of a scorer, which is the constraint `StrOptions(set(get_scorer_names()))`
+type ScorerName = Literal[
+    "accuracy",
+    "adjusted_mutual_info_score",
+    "adjusted_rand_score",
+    "average_precision",
+    "balanced_accuracy",
+    "completeness_score",
+    "d2_absolute_error_score",
+    "d2_brier_score",
+    "d2_log_loss_score",
+    "explained_variance",
+    "f1",
+    "f1_macro",
+    "f1_micro",
+    "f1_samples",
+    "f1_weighted",
+    "fowlkes_mallows_score",
+    "homogeneity_score",
+    "jaccard",
+    "jaccard_macro",
+    "jaccard_micro",
+    "jaccard_samples",
+    "jaccard_weighted",
+    "matthews_corrcoef",
+    "mutual_info_score",
+    "neg_brier_score",
+    "neg_log_loss",
+    "neg_max_error",
+    "neg_mean_absolute_error",
+    "neg_mean_absolute_percentage_error",
+    "neg_mean_gamma_deviance",
+    "neg_mean_poisson_deviance",
+    "neg_mean_squared_error",
+    "neg_mean_squared_log_error",
+    "neg_median_absolute_error",
+    "neg_negative_likelihood_ratio",
+    "neg_root_mean_squared_error",
+    "neg_root_mean_squared_log_error",
+    "normalized_mutual_info_score",
+    "positive_likelihood_ratio",
+    "precision",
+    "precision_macro",
+    "precision_micro",
+    "precision_samples",
+    "precision_weighted",
+    "r2",
+    "rand_score",
+    "recall",
+    "recall_macro",
+    "recall_micro",
+    "recall_samples",
+    "recall_weighted",
+    "roc_auc",
+    "roc_auc_ovo",
+    "roc_auc_ovo_weighted",
+    "roc_auc_ovr",
+    "roc_auc_ovr_weighted",
+    "top_k_accuracy",
+    "v_measure_score",
+]
+
+# `callable`: a scorer. It is called as `scorer(estimator, X, y)`, and returns a score, or a `dict` that maps the names of
+# several scores to their values.
+# NOTE: A metric such as `accuracy_score` is not a scorer, because it is called as `metric(y_true, y_pred)`. It has only
+# two positional parameters, and is therefore rejected. `make_scorer` turns a metric into a scorer.
+type ScorerCallable = Callable[[Any, Any, Any], object]

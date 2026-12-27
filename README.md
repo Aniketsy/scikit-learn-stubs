@@ -30,6 +30,8 @@ The parts of `sklearn`, `sklearn.metrics`, and `sklearn.utils` that have been st
     and the 10 other functions of `sklearn.metrics._ranking`
   - the regression metrics, which are `r2_score`, `mean_squared_error`, `mean_absolute_error`, and the 14 other
     functions of `sklearn.metrics._regression`
+  - the scorers, which are `make_scorer`, `get_scorer`, `get_scorer_names`, `check_scoring`, and the scorer objects of
+    `sklearn.metrics._scorer` that these return
 - `sklearn.utils`: `Bunch`, `estimator_html_repr`, `get_tags`, `metadata_routing`, and the tags
   (`Tags`, `InputTags`, `TargetTags`, `TransformerTags`, `ClassifierTags`, and `RegressorTags`)
 

@@ -198,11 +198,40 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - An argument that is documented as ignored (e.g. `y : Ignored`) is annotated as `Any`,
   so that a subclass can override the method with the type that it needs.
 
+### Estimators and scoring
+
+| Constraint                            | Documented as                         | Annotation                            |
+| ------------------------------------- | ------------------------------------- | ------------------------------------- |
+| `HasMethods("fit")`                   | `estimator object implementing 'fit'` | `Estimator`                           |
+| `StrOptions(set(get_scorer_names()))` | `str`, the name of a scorer           | `ScorerName`                          |
+| `callable`, of a `scoring`            | `callable`, a scorer                  | `ScorerCallable`                      |
+| `list`, `tuple`, of a `scoring`       | `list` or `tuple` of names            | `list[str] \| tuple[str, ...]`        |
+| `dict`, of a `scoring`                | `dict` of names or scorers            | `Mapping[str, str \| ScorerCallable]` |
+
+- scikit-learn does not require that an estimator inherits from `BaseEstimator`, so
+  `Estimator` accepts every object with a `fit` method. It also accepts a value that is
+  only known to be a `BaseEstimator`, although that class has no `fit`: this is what mypy
+  infers for the items of `[Ridge(), Lasso()]`. The other methods that a function needs,
+  like `predict`, are not checked.
+- The name of one scorer is a `Literal`, so that a misspelt name is reported. If the
+  constraint is a plain `str`, as for `get_scorer`, the annotation is `str`.
+- The names in a list, a tuple or a `dict` are plain `str`. For
+  `scoring = ["precision_macro", "recall_macro"]`, a type-checker infers `list[str]`, and
+  a list of `ScorerName` would reject that variable. A misspelt name in there is
+  therefore not reported.
+- Only use the containers that the constraint of the parameter lists: `check_scoring`
+  also accepts a `set`, `cross_validate` does not.
+- The `dict` is annotated as a `Mapping`, because a `dict[str, str | ScorerCallable]`
+  would reject a `dict[str, str]` that is in a variable. A mapping that is not a `dict`
+  is rejected by scikit-learn.
+- A scorer is called as `scorer(estimator, X, y)`. A metric like `accuracy_score` only
+  has two positional parameters, and is rejected as a `scoring`, like scikit-learn does.
+
 ### Not decided yet
 
-These are left to the first module that needs them: estimators that are passed as an
-argument, `cv`, `scoring`, data that is not numeric (e.g. the input of the encoders), and
-the dataframes that a transformer returns after `set_output`.
+These are left to the first module that needs them: `cv`, data that is not numeric (e.g.
+the input of the encoders), and the dataframes that a transformer returns after
+`set_output`.
 
 The arrays of other libraries, which scikit-learn accepts and returns when its
 `array_api_dispatch` option is enabled, are not annotated either: the stubs describe what

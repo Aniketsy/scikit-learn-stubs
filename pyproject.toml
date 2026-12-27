@@ -44,7 +44,8 @@ classifiers = [
   "Typing :: Stubs Only",
 ]
 requires-python = ">=3.12"
-dependencies = ["optype[numpy]>=0.19.0,<0.21", "scipy-stubs>=1.18.1.3,<1.19"]
+# TODO: allow numpy 2.6 once it has been released
+dependencies = ["numpy<2.6", "optype[numpy]>=0.19.0,<0.21", "scipy-stubs>=1.18.1.3,<1.19"]
 
 [project.optional-dependencies]
 scikit-learn = ["scikit-learn>=1.10.0,<1.11"]

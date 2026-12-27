@@ -807,6 +807,7 @@ DistanceMetric().__setstate_cython__([])  # type: ignore[arg-type]  # pyright: i
 # of their own, e.g. from a metric of each precision, or from a metric and from `int`.
 
 class _TwoMetrics(EuclideanDistance64, ManhattanDistance64): ...
+class _MetricAndMahalanobis(ManhattanDistance64, MahalanobisDistance64): ...  # only the second one has fields of its own
 class _MetricAndInt(DistanceMetric, int): ...
 
 # these raise a `TypeError` when the class is created
@@ -853,6 +854,8 @@ assert_type(MahalanobisDistance64(V, V_int).pairwise(X), _Float64_2D)
 assert_type(MahalanobisDistance64(None, V_bool).pairwise(X), _Float64_2D)
 assert_type(MahalanobisDistance64(VI=V).pairwise(X), _Float64_2D)
 assert_type(MahalanobisDistance64(VI=V_f32).pairwise(X), _Float64_2D)
+assert_type(MahalanobisDistance64(VI=V_int).pairwise(X), _Float64_2D)
+assert_type(MahalanobisDistance64(VI=V_bool).pairwise(X), _Float64_2D)
 assert_type(MahalanobisDistance64(V=None, VI=V_int).pairwise(X), _Float64_2D)
 assert_type(MahalanobisDistance64(V_list, VI=V_bool).pairwise(X), _Float64_2D)
 # a function, and its keyword arguments
@@ -936,6 +939,8 @@ assert_type(MahalanobisDistance32(V, V_int).pairwise(X), _Float32_2D)
 assert_type(MahalanobisDistance32(None, V_bool).pairwise(X), _Float32_2D)
 assert_type(MahalanobisDistance32(VI=V).pairwise(X), _Float32_2D)
 assert_type(MahalanobisDistance32(VI=V_f32).pairwise(X), _Float32_2D)
+assert_type(MahalanobisDistance32(VI=V_int).pairwise(X), _Float32_2D)
+assert_type(MahalanobisDistance32(VI=V_bool).pairwise(X), _Float32_2D)
 assert_type(MahalanobisDistance32(V=None, VI=V_int).pairwise(X), _Float32_2D)
 assert_type(MahalanobisDistance32(V_list, VI=V_bool).pairwise(X), _Float32_2D)
 assert_type(PyFuncDistance32(manhattan).pairwise(X), _Float32_2D)

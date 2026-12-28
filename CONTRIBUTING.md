@@ -14,6 +14,12 @@ Pull requests are always welcome. When submitting one, please check that:
    compatible and include the license information in the contributed files, or obtain
    permission from the original author to relicense the contributed code.
 
+## Reporting a problem
+
+Is a type wrong, or does valid code give an error? Please [open an issue][issues] here,
+not at scikit-learn. Add a short code example, the error message, and the versions of
+your type-checker and scikit-learn.
+
 ## Local development
 
 Ensure you have [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
@@ -298,6 +304,7 @@ See <https://typing.python.org/en/latest/guides/writing_stubs.html#style-guide>.
 [`Any` trick]: https://typing.python.org/en/latest/guides/writing_stubs.html#the-any-trick
 [dprint]: https://github.com/dprint/dprint
 [incomplete stubs]: https://typing.python.org/en/latest/guides/writing_stubs.html#incomplete-stubs
+[issues]: https://github.com/Aniketsy/scikit-learn-stubs/issues
 [license]: https://github.com/Aniketsy/scikit-learn-stubs/blob/main/LICENSE
 [optype]: https://github.com/jorenham/optype
 [partial]: https://typing.python.org/en/latest/spec/distributing.html#partial-stub-packages

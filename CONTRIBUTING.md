@@ -174,6 +174,9 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
   A subclass can also not override a method that is annotated with these types with one
   that uses `ArrayLike`. The methods of the mixins in `sklearn.base` are meant to be
   overridden, so their data is annotated as `Any`.
+- Some projects annotate the `y` of their estimators as `ArrayLike`. So the functions that
+  they call with this `y` to find out what it holds, like `type_of_target`, do accept an
+  `ArrayLike`.
 - What is returned is annotated with what scikit-learn returns, e.g.
   `onp.Array1D[np.float64]` or `sp.csr_matrix[np.float64]`, and not with the types above.
   `Sparse` has no attributes at all, not even a `shape`, so nothing could be done with a
@@ -238,6 +241,10 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - The functions that an estimator calls with itself, like `check_is_fitted(self)` and
   `validate_data(self, X)`, are the exception: there it is an `object`. They are often
   called by a mixin, which has no `fit`.
+- Some methods are not always available, e.g. a `Pipeline` only has a `predict` method if its
+  last step has one. scikit-learn decorates them with `available_if`. In a stub, they are
+  written without this decorator, as if they were always available. A type-checker cannot know
+  whether they are, and with the decorator, stubtest would report their `self, /`.
 - The name of one scorer is a `Literal`, so that a misspelt name is reported. If the
   constraint is a plain `str`, as for `get_scorer`, the annotation is `str`.
 - The names in a list, a tuple or a `dict` are plain `str`. For

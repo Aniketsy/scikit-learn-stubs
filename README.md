@@ -12,20 +12,23 @@ each function accepts and returns. You don't have to change your code.
 ## Example
 
 ```python
-from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn import metrics
 
-y_true = [0, 1, 1]
-y_pred = [0, 1, 0]
+y_true = [0, 1, 2, 2]
+y_pred = [0, 2, 2, 2]
 
-score = accuracy_score(y_true, y_pred)  # float
-matrix = confusion_matrix(y_true, y_pred)  # 2-d array of integers
+# What you get: your editor knows the type of each result
+score = metrics.f1_score(y_true, y_pred, average="macro")  # float
+matrix = metrics.confusion_matrix(y_true, y_pred)  # 2-d array of integers
+report = metrics.classification_report(y_true, y_pred)  # str
 
-# Mistakes are found before you run the code:
-accuracy_score(y_true)  # error: `y_pred` is missing
-confusion_matrix(y_true, y_pred, normalize="rows")  # error: use "true", "pred", or "all"
+# How it helps: mistakes are found before you run the code
+metrics.f1_score(y_true, y_pred, average="marco")  # error: typo in "macro"
+metrics.mean_squared_error(y_true, y_pred, squared=False)  # error: `squared` was removed in 1.6
+report["accuracy"]  # error: `report` is a `str`, not a `dict`
 ```
 
-Without this package, mypy does not know the type of `score` and `matrix`, and does not report the two mistakes.
+Without this package, mypy does not know these types, and does not report the three mistakes.
 
 ## Installation
 
@@ -40,26 +43,50 @@ That's all: there is nothing to import. Run your type-checker as usual.
 > [!NOTE]
 > This package is not on PyPI yet.
 
-## What is typed
+## Progress
 
-| Module                           | Typed so far                                          |
-| -------------------------------- | ----------------------------------------------------- |
-| `sklearn.base`                   | everything                                            |
-| `sklearn.callback`               | everything                                            |
-| `sklearn.exceptions`             | everything                                            |
-| `sklearn.metrics`                | everything                                            |
-| `sklearn.metrics.cluster`        | everything                                            |
-| `sklearn.metrics.pairwise`       | everything                                            |
-| `sklearn.utils`                  | all functions and classes, like `shuffle` and `Bunch` |
-| `sklearn.utils.class_weight`     | everything                                            |
-| `sklearn.utils.discovery`        | everything                                            |
-| `sklearn.utils.extmath`          | everything                                            |
-| `sklearn.utils.metadata_routing` | everything                                            |
-| `sklearn.utils.validation`       | everything                                            |
-| `sklearn`                        | all functions, like `clone` and `set_config`          |
+So far, 188 of the 582 functions and classes in the
+[scikit-learn API reference](https://scikit-learn.org/1.10/api/index.html) are typed:
 
-You can still use the rest of scikit-learn, but your type-checker will know less about it. How much it knows depends on
-the type-checker.
+| Module                    | Typed    | For example                                      |
+| ------------------------- | -------- | ------------------------------------------------ |
+| `sklearn.metrics`         | all 103  | `accuracy_score`, `roc_curve`, `RocCurveDisplay` |
+| `sklearn.base`            | all 16   | `BaseEstimator`, `TransformerMixin`, `clone`     |
+| `sklearn.exceptions`      | all 9    | `NotFittedError`, `ConvergenceWarning`           |
+| `sklearn.callback`        | all 8    | `ProgressBar`                                    |
+| `sklearn`                 | all 4    | `set_config`, `config_context`                   |
+| `sklearn.utils`           | 48 of 69 | `check_array`, `shuffle`, `Bunch`                |
+| `sklearn.preprocessing`   | next     | `StandardScaler`, `OneHotEncoder`                |
+| `sklearn.model_selection` | next     | `train_test_split`, `GridSearchCV`               |
+| `sklearn.linear_model`    | next     | `LogisticRegression`, `Ridge`                    |
+| `sklearn.pipeline`        | next     | `Pipeline`, `make_pipeline`                      |
+| all other modules         | later    | `RandomForestClassifier`, `KMeans`, `PCA`, `SVC` |
+
+You can already use this package if your code needs modules that are not typed yet. They keep working, but your
+type-checker knows less about them.
+
+## Questions and answers
+
+### Why should I use this?
+
+You find mistakes before you run your code. This helps most when your code takes long to run: a typo in the last line is
+found now, and not after the training. You also look up less in the documentation, because your editor suggests the valid
+options while you type.
+
+### Do I have to change my code?
+
+No. You don't have to write type hints in your own code either.
+
+### Does it change how scikit-learn works?
+
+No. Only editors and type-checkers read this package. It is not used when your code runs.
+
+### Does it work in notebooks?
+
+Yes. In VS Code, the [BasedPyright](https://docs.basedpyright.com) extension shows the types in your notebook. To see the
+mistakes too, add `"basedpyright.disablePullDiagnostics": true` to your user settings.
+
+You can also check a notebook from the command line with basedpyright, pyrefly, or ty.
 
 ## How it is tested
 
@@ -71,7 +98,11 @@ All of this runs on Python 3.12, 3.13, and 3.14.
 
 ## Contributing
 
-Contributions are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started.
+Contributions are welcome!
+
+- **Something doesn't work as it should?** Please [open an issue](https://github.com/Aniketsy/scikit-learn-stubs/issues),
+  for example if a type is wrong, or if your code is right but you get an error.
+- **Want to add or improve stubs?** See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get started.
 
 ## Acknowledgements
 

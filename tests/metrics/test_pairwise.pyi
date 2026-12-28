@@ -62,7 +62,7 @@ type _Float2D = onp.Array2D[np.float32 | np.float64]
 type _Float64_2D = onp.Array2D[np.float64]
 type _Indices = onp.Array1D[np.intp]
 type _CSR = sp.csr_matrix[np.float32 | np.float64] | sp.csr_array[np.float32 | np.float64]
-type _Checked = onp.ArrayND[Any] | Sparse
+type _Checked = onp.ArrayND[Any] | Any
 
 type _MetricName = Literal[
     "euclidean",
@@ -1258,28 +1258,47 @@ _VALID_METRICS["euclidean"]  # type: ignore[call-overload]  # pyright: ignore[re
 _NAN_METRICS["nan_euclidean"]  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[bad-index]
 
 ###
-# The functions that check the data return them as arrays of floats with two dimensions, or as sparse matrices.
+# The functions that check the data return them as arrays of floats with two dimensions, or as sparse data in the CSR format.
 
-assert_type(check_pairwise_arrays(X, Y), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X=X, Y=Y), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X, None), tuple[_Float2D | Sparse, _Float2D | Sparse])
+assert_type(check_pairwise_arrays(X, Y), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X=X, Y=Y), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X, None), tuple[_Float2D | _CSR, _Float2D | _CSR])
 assert_type(
     check_pairwise_arrays(
         X, Y, precomputed=False, dtype="infer_float", accept_sparse="csr", ensure_all_finite=True, ensure_2d=True, copy=False
     ),
-    tuple[_Float2D | Sparse, _Float2D | Sparse],
+    tuple[_Float2D | _CSR, _Float2D | _CSR],
 )
-assert_type(check_pairwise_arrays(X_list, X_csr), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X_coo, X_int), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X_unknown, None), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X_csr_unknown, X_unknown), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(D, X, precomputed=True), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X_csr, None, accept_sparse=True), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X_csr, None, accept_sparse=["csc", "coo"]), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X_csr, None, accept_sparse=("csc",)), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X, None, ensure_all_finite="allow-nan"), tuple[_Float2D | Sparse, _Float2D | Sparse])
-assert_type(check_pairwise_arrays(X, None, ensure_all_finite=False, copy=True), tuple[_Float2D | Sparse, _Float2D | Sparse])
-# with another dtype, or with data that can have one dimension, they are arrays of any kind
+assert_type(check_pairwise_arrays(X_list, X_csr), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X_coo, X_int), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X_csr, X_list), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X, X_coo), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X_unknown, None), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X_csr_unknown, X_unknown), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(D, X, precomputed=True), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X, None, ensure_all_finite="allow-nan"), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X, None, ensure_all_finite=False, copy=True), tuple[_Float2D | _CSR, _Float2D | _CSR])
+assert_type(check_pairwise_arrays(X, Y, accept_sparse=False), tuple[_Float2D, _Float2D])
+assert_type(
+    check_pairwise_arrays(
+        D,
+        None,
+        precomputed=flag,
+        dtype="infer_float",
+        accept_sparse=False,
+        ensure_all_finite="allow-nan",
+        ensure_2d=True,
+        copy=flag,
+    ),
+    tuple[_Float2D, _Float2D],
+)
+# with another dtype or format, or with data that can have one dimension, only the array is described
+assert_type(check_pairwise_arrays(X_csr, None, accept_sparse=True), tuple[_Checked, _Checked])
+assert_type(check_pairwise_arrays(X_csr, None, accept_sparse="csc"), tuple[_Checked, _Checked])
+assert_type(check_pairwise_arrays(X_csr, None, accept_sparse=["csc", "coo"]), tuple[_Checked, _Checked])
+assert_type(check_pairwise_arrays(X_csr, None, accept_sparse=("csc",)), tuple[_Checked, _Checked])
+assert_type(check_pairwise_arrays(X, None, accept_sparse=False, dtype="float32"), tuple[_Checked, _Checked])
+assert_type(check_pairwise_arrays(X, None, accept_sparse=False, ensure_2d=flag), tuple[_Checked, _Checked])
 assert_type(check_pairwise_arrays(X, None, dtype=None), tuple[_Checked, _Checked])
 assert_type(check_pairwise_arrays(X_unknown, None, dtype=None), tuple[_Checked, _Checked])
 assert_type(check_pairwise_arrays(X_csr, None, dtype=None, accept_sparse=True), tuple[_Checked, _Checked])
@@ -1340,13 +1359,17 @@ assert_type(_return_float_dtype(X=X, Y=Y), tuple[_Checked, _Checked | None, _Flo
 assert_type(_return_float_dtype(X, None), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_return_float_dtype(X_list, X_csr), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_return_float_dtype(X_coo, X_f32), tuple[_Checked, _Checked | None, _FloatDType])
+assert_type(_return_float_dtype(X_csr, X_list), tuple[_Checked, _Checked | None, _FloatDType])
+assert_type(_return_float_dtype(X, X_coo), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_return_float_dtype(words, words_array), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_find_floating_dtype_allow_sparse(X, Y, xp), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_find_floating_dtype_allow_sparse(X=X, Y=Y, xp=xp), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_find_floating_dtype_allow_sparse(X_list, None, xp), tuple[_Checked, _Checked | None, _FloatDType])
+assert_type(_find_floating_dtype_allow_sparse(X, X_list, xp), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_find_floating_dtype_allow_sparse(words, words_array, xp), tuple[_Checked, _Checked | None, _FloatDType])
 # without the namespace, this only works for sparse data
 assert_type(_find_floating_dtype_allow_sparse(X_csr, None), tuple[_Checked, _Checked | None, _FloatDType])
+assert_type(_find_floating_dtype_allow_sparse(X_csr, X_coo), tuple[_Checked, _Checked | None, _FloatDType])
 assert_type(_find_floating_dtype_allow_sparse(X_coo, Y_csr, None), tuple[_Checked, _Checked | None, _FloatDType])
 
 _return_float_dtype(X)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]

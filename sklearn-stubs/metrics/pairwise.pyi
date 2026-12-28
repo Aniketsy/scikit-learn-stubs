@@ -87,17 +87,17 @@ type _ToReduced = _Reduced | tuple[_Reduced, ...] | None
 # or `float`. With the arrays of another library, it is a dtype of that library instead, which is not described here.
 def _return_float_dtype(
     X: _ToSamples, Y: _ToSamples | None
-) -> tuple[onp.ArrayND[Any] | Sparse, onp.ArrayND[Any] | Sparse | None, type[np.float32 | float]]: ...
+) -> tuple[onp.ArrayND[Any] | Any, onp.ArrayND[Any] | Any | None, type[np.float32 | float]]: ...
 
 # NOTE: `xp` is the array namespace of the data. Without it, this only works for sparse data.
 def _find_floating_dtype_allow_sparse(
     X: _ToSamples, Y: _ToSamples | None, xp: ModuleType | None = None
-) -> tuple[onp.ArrayND[Any] | Sparse, onp.ArrayND[Any] | Sparse | None, type[np.float32 | float]]: ...
+) -> tuple[onp.ArrayND[Any] | Any, onp.ArrayND[Any] | Any | None, type[np.float32 | float]]: ...
 
-# NOTE: This returns `X` and `Y` as arrays of floats with two dimensions, or as sparse matrices in the CSR format. `Y` is
-# `X` if it was `None`. The options change that: `dtype` the dtype (`None` keeps the one of the data), `accept_sparse`
-# the format, and `ensure_2d=False` allows one dimension.
-# NOTE: `X` and `Y` are the data to check, so that the two overloads take the same: they only differ in the options.
+# NOTE: This returns `X` and `Y` as arrays of floats with two dimensions, or sparse data in the CSR format. `Y` is `X` if it
+# was `None`. The options change that: `dtype` the dtype (`None` keeps the one of the data), `accept_sparse` the format, and
+# `ensure_2d=False` allows one dimension.
+# NOTE: `X` and `Y` are the data to check, so that the overloads take the same: they only differ in the options.
 @overload  # floats in two dimensions (default)
 def check_pairwise_arrays(
     X: _ToSamples,
@@ -105,12 +105,24 @@ def check_pairwise_arrays(
     *,
     precomputed: bool = False,
     dtype: Literal["infer_float"] = "infer_float",
-    accept_sparse: str | bool | list[str] | tuple[str, ...] = "csr",
+    accept_sparse: Literal["csr"] = "csr",
     ensure_all_finite: bool | Literal["allow-nan"] = True,
     ensure_2d: Literal[True] = True,
     copy: bool = False,
-) -> tuple[_Float2D | Sparse, _Float2D | Sparse]: ...
-@overload  # another dtype, or data with one dimension
+) -> tuple[_Float2D | _CSR, _Float2D | _CSR]: ...
+@overload  # the same, without sparse data
+def check_pairwise_arrays(
+    X: _ToSamples,
+    Y: _ToSamples | None,
+    *,
+    precomputed: bool = False,
+    dtype: Literal["infer_float"] = "infer_float",
+    accept_sparse: Literal[False],
+    ensure_all_finite: bool | Literal["allow-nan"] = True,
+    ensure_2d: Literal[True] = True,
+    copy: bool = False,
+) -> tuple[_Float2D, _Float2D]: ...
+@overload  # another dtype, another format, or data with one dimension
 def check_pairwise_arrays(
     X: _ToSamples,
     Y: _ToSamples | None,
@@ -121,7 +133,7 @@ def check_pairwise_arrays(
     ensure_all_finite: bool | Literal["allow-nan"] = True,
     ensure_2d: bool = True,
     copy: bool = False,
-) -> tuple[onp.ArrayND[Any] | Sparse, onp.ArrayND[Any] | Sparse]: ...
+) -> tuple[onp.ArrayND[Any] | Any, onp.ArrayND[Any] | Any]: ...
 
 # NOTE: `Y` has no default here either, but it can be `None`.
 def check_paired_arrays(

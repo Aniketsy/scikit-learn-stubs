@@ -168,6 +168,11 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
   overridden, so their data is annotated as `Any`.
 - What is returned is annotated with what scikit-learn returns, e.g.
   `onp.Array1D[np.float64]` or `sp.csr_matrix[np.float64]`, and not with the types above.
+  `Sparse` has no attributes at all, not even a `shape`, so nothing could be done with a
+  result of that type. If the format of sparse data is not known, leave them to the
+  [`Any` trick], as in `onp.Array2D[Any] | Any`.
+- A function that finds out whether the data are valid, like `check_array`, accepts
+  everything. So its data are annotated as `object`.
 
 ### Parameters
 
@@ -197,6 +202,11 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   the same annotation as the parameter.
 - An argument that is documented as ignored (e.g. `y : Ignored`) is annotated as `Any`,
   so that a subclass can override the method with the type that it needs.
+- If an option decides on the result, the function gets an overload for each result, like
+  `check_array` for its `accept_sparse`, `dtype` and `ensure_2d`. For a `dtype`, only a
+  scalar type of numpy (`np.float32`) or a dtype (`X.dtype`) tells the dtype of the
+  result. With a list like `[np.float64, np.float32]` it is `Any`, because the
+  type-checkers do not agree on the type of such a list.
 
 ### Estimators and scoring
 
@@ -213,6 +223,9 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   only known to be a `BaseEstimator`, although that class has no `fit`: this is what mypy
   infers for the items of `[Ridge(), Lasso()]`. The other methods that a function needs,
   like `predict`, are not checked.
+- The functions that an estimator calls with itself, like `check_is_fitted(self)` and
+  `validate_data(self, X)`, are the exception: there it is an `object`. They are often
+  called by a mixin, which has no `fit`.
 - The name of one scorer is a `Literal`, so that a misspelt name is reported. If the
   constraint is a plain `str`, as for `get_scorer`, the annotation is `str`.
 - The names in a list, a tuple or a `dict` are plain `str`. For

@@ -1,5 +1,3 @@
-from _typeshed import Incomplete
-
 from . import cluster
 from ._classification import (
     accuracy_score,
@@ -25,6 +23,11 @@ from ._classification import (
     zero_one_loss,
 )
 from ._dist_metrics import DistanceMetric
+from ._plot.confusion_matrix import ConfusionMatrixDisplay
+from ._plot.det_curve import DetCurveDisplay
+from ._plot.precision_recall_curve import PrecisionRecallDisplay
+from ._plot.regression import PredictionErrorDisplay
+from ._plot.roc_curve import RocCurveDisplay
 from ._ranking import (
     auc,
     average_precision_score,
@@ -90,7 +93,12 @@ from .pairwise import (
 )
 
 __all__ = [
+    "ConfusionMatrixDisplay",
+    "DetCurveDisplay",
     "DistanceMetric",
+    "PrecisionRecallDisplay",
+    "PredictionErrorDisplay",
+    "RocCurveDisplay",
     "accuracy_score",
     "adjusted_mutual_info_score",
     "adjusted_rand_score",
@@ -172,7 +180,3 @@ __all__ = [
     "v_measure_score",
     "zero_one_loss",
 ]
-
-# Marks this stub as incomplete, so that the names that aren't stubbed yet resolve to `Any`.
-# TODO: remove this once all of `sklearn.metrics` is stubbed
-def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

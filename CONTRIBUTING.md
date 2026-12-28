@@ -148,6 +148,7 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
 | `sparse matrix of shape (n_samples, n_features)`               | `Sparse`                         |
 | `array-like of shape (n_samples,)`, with numbers               | `onp.ToFloat1D`                  |
 | `array-like of shape (n_samples,) or (n_samples, n_outputs)`   | `ToFloat1D2D`                    |
+| the same, with class labels                                    | `ToLabel1D2D`                    |
 | `array-like of shape (n_samples,)`, with class labels          | `ToLabel1D`                      |
 | `1d array-like, or label indicator array`                      | `ToLabel1DOrIndicator`           |
 | `1d array-like, or label indicator array / sparse matrix`      | `ToLabel1DOrIndicator \| Sparse` |
@@ -159,7 +160,8 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
 - Use `ToFloat1D2D` for data with one or two dimensions, and not the union
   `onp.ToFloat1D | onp.ToFloat2D`. With that union, mypy rejects a list of lists whose
   rows hold different kinds of numbers, like `[[0.5, 1.5], [0, 1]]`. For the same reason,
-  use `ToLabel1DOrIndicator` for the targets of a classifier that can also be a label
+  use `ToLabel1D2D` for the class labels of one or several outputs, and
+  `ToLabel1DOrIndicator` for the targets of a classifier that can also be a label
   indicator matrix, and not the union `ToLabel1D | onp.ToFloat2D`.
 - They are not the same as `numpy.typing.ArrayLike`, which also holds strings, scalars,
   and arrays of any dtype: a value that is annotated as `ArrayLike` is rejected by them.
@@ -173,6 +175,10 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
   [`Any` trick], as in `onp.Array2D[Any] | Any`.
 - A function that finds out whether the data are valid, like `check_array`, accepts
   everything. So its data are annotated as `object`.
+- A function that selects samples, like `shuffle`, returns the same kind of data as it
+  gets. It accepts data of any type, such as a list of texts, so these are a type variable
+  with the bound `Sized`. If it returns several of them in a list, that is a `list[Any]`,
+  because a list has one type for all of its items.
 
 ### Parameters
 

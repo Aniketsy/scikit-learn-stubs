@@ -42,18 +42,21 @@ That's all: there is nothing to import. Run your type-checker as usual.
 
 ## What is typed
 
-| Module                           | Typed so far                                   |
-| -------------------------------- | ---------------------------------------------- |
-| `sklearn.base`                   | everything                                     |
-| `sklearn.callback`               | everything                                     |
-| `sklearn.exceptions`             | everything                                     |
-| `sklearn.metrics`                | everything                                     |
-| `sklearn.metrics.cluster`        | everything                                     |
-| `sklearn.metrics.pairwise`       | everything                                     |
-| `sklearn.utils.metadata_routing` | everything                                     |
-| `sklearn.utils.validation`       | everything                                     |
-| `sklearn.utils`                  | 20 of 34 names, like `Bunch` and `check_array` |
-| `sklearn`                        | all functions, like `clone` and `set_config`   |
+| Module                           | Typed so far                                          |
+| -------------------------------- | ----------------------------------------------------- |
+| `sklearn.base`                   | everything                                            |
+| `sklearn.callback`               | everything                                            |
+| `sklearn.exceptions`             | everything                                            |
+| `sklearn.metrics`                | everything                                            |
+| `sklearn.metrics.cluster`        | everything                                            |
+| `sklearn.metrics.pairwise`       | everything                                            |
+| `sklearn.utils`                  | all functions and classes, like `shuffle` and `Bunch` |
+| `sklearn.utils.class_weight`     | everything                                            |
+| `sklearn.utils.discovery`        | everything                                            |
+| `sklearn.utils.extmath`          | everything                                            |
+| `sklearn.utils.metadata_routing` | everything                                            |
+| `sklearn.utils.validation`       | everything                                            |
+| `sklearn`                        | all functions, like `clone` and `set_config`          |
 
 You can still use the rest of scikit-learn, but your type-checker will know less about it. How much it knows depends on
 the type-checker.

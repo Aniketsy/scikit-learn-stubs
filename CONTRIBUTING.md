@@ -227,6 +227,28 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - A scorer is called as `scorer(estimator, X, y)`. A metric like `accuracy_score` only
   has two positional parameters, and is rejected as a `scoring`, like scikit-learn does.
 
+### Displays
+
+The displays plot with matplotlib, which ships its own types. Its classes are imported from
+matplotlib itself:
+
+| Documented as                         | Annotation                                  |
+| ------------------------------------- | ------------------------------------------- |
+| `matplotlib axes, default=None`       | `Axes \| None`                              |
+| `matplotlib Figure`                   | `Figure`                                    |
+| `matplotlib Artist`                   | the class that is drawn, e.g. `Line2D`      |
+| `dict`, with arguments for matplotlib | `Mapping[str, Any]`                         |
+| `dict or list of dict`, with the same | `Mapping[str, Any] \| list[dict[str, Any]]` |
+
+- matplotlib is only needed for plotting, so it is not a dependency of the stubs. If it is
+  not installed, its classes are `Any`.
+- What an attribute holds can depend on how the display was created. It is annotated with
+  what it holds after `from_estimator` or `from_predictions`, and the rest is left to the
+  [`Any` trick]: the `line_` of a `RocCurveDisplay` is a `Line2D | Any`. It can be used like
+  a `Line2D`, a misspelt method is reported, and it can still be compared with `None`.
+- The `X` of `from_estimator` is only passed on to the estimator, which can e.g. be a
+  pipeline that takes texts. So it is annotated as `Any`.
+
 ### Not decided yet
 
 These are left to the first module that needs them: `cv`, data that is not numeric (e.g.
@@ -254,6 +276,7 @@ uv run dprint fmt
 
 See <https://typing.python.org/en/latest/guides/writing_stubs.html#style-guide>.
 
+[`Any` trick]: https://typing.python.org/en/latest/guides/writing_stubs.html#the-any-trick
 [dprint]: https://github.com/dprint/dprint
 [incomplete stubs]: https://typing.python.org/en/latest/guides/writing_stubs.html#incomplete-stubs
 [license]: https://github.com/Aniketsy/scikit-learn-stubs/blob/main/LICENSE

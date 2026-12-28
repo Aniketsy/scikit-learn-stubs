@@ -42,17 +42,17 @@ That's all: there is nothing to import. Run your type-checker as usual.
 
 ## What is typed
 
-| Module                           | Typed so far                                   |
-| -------------------------------- | ---------------------------------------------- |
-| `sklearn.base`                   | everything                                     |
-| `sklearn.callback`               | everything                                     |
-| `sklearn.exceptions`             | everything                                     |
-| `sklearn.metrics.cluster`        | everything                                     |
-| `sklearn.metrics.pairwise`       | everything                                     |
-| `sklearn.utils.metadata_routing` | everything                                     |
-| `sklearn.metrics`                | 81 of 86 names, all but the `*Display` classes |
-| `sklearn.utils`                  | 10 of 34 names, like `Bunch` and `get_tags`    |
-| `sklearn`                        | all functions, like `clone` and `set_config`   |
+| Module                           | Typed so far                                 |
+| -------------------------------- | -------------------------------------------- |
+| `sklearn.base`                   | everything                                   |
+| `sklearn.callback`               | everything                                   |
+| `sklearn.exceptions`             | everything                                   |
+| `sklearn.metrics`                | everything                                   |
+| `sklearn.metrics.cluster`        | everything                                   |
+| `sklearn.metrics.pairwise`       | everything                                   |
+| `sklearn.utils.metadata_routing` | everything                                   |
+| `sklearn.utils`                  | 10 of 34 names, like `Bunch` and `get_tags`  |
+| `sklearn`                        | all functions, like `clone` and `set_config` |
 
 You can still use the rest of scikit-learn, but your type-checker will know less about it. How much it knows depends on
 the type-checker.

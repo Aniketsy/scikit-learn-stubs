@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    commit-message:
+      prefix: "⬆️ "
     groups:
       actions:
         patterns: ["*"]
@@ -20,6 +22,8 @@ updates:
     ignore:
       # the stubs target one specific scikit-learn release, so it is bumped by hand
       - dependency-name: scikit-learn
+    commit-message:
+      prefix: "⬆️ "
     groups:
       dependencies:
         patterns: ["*"]

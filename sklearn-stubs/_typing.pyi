@@ -23,6 +23,7 @@ __all__ = [
     "Sparse",
     "ToFloat1D2D",
     "ToLabel1D",
+    "ToLabel1D2D",
     "ToLabel1DOrIndicator",
     "ToRandomState",
     "ToStr1D",
@@ -75,6 +76,14 @@ type ToLabel1D = onp.ToArray1D[float | str, npc.floating | npc.integer | np.bool
 type ToLabel1DOrIndicator = (
     onp.CanArrayND[npc.floating | npc.integer | np.bool | np.str_ | np.object_]
     | Sequence[float | str | npc.floating | npc.integer | np.bool | np.str_ | np.object_ | onp.ToFloat1D]
+)
+
+# `array-like of shape (n_samples,) or (n_samples, n_outputs)` that holds class labels, e.g. the targets of a classifier with
+# one or with several outputs
+# NOTE: This is one sequence for the same reason as the two above. It therefore also accepts a list that mixes labels and rows.
+type ToLabel1D2D = (
+    onp.CanArrayND[npc.floating | npc.integer | np.bool | np.str_ | np.object_]
+    | Sequence[float | str | npc.floating | npc.integer | np.bool | np.str_ | np.object_ | ToLabel1D]
 )
 
 # `array-like of str`, e.g. the names of the features

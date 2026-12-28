@@ -1,10 +1,17 @@
-from _typeshed import Incomplete
-
 from . import metadata_routing
 from ._bunch import Bunch
+from ._chunking import gen_batches, gen_even_slices
+from ._indexing import _safe_indexing, resample, shuffle
+from ._mask import safe_mask
 from ._repr_html.base import _HTMLDocumentationLinkMixin as _HTMLDocumentationLinkMixin
 from ._repr_html.estimator import estimator_html_repr
+from ._sparse import _align_api_if_sparse
 from ._tags import ClassifierTags, InputTags, RegressorTags, Tags, TargetTags, TransformerTags, get_tags
+from .class_weight import compute_class_weight, compute_sample_weight
+from .deprecation import deprecated
+from .discovery import all_estimators
+from .extmath import safe_sqr
+from .murmurhash import murmurhash3_32
 from .validation import (
     as_float_array,
     assert_all_finite,
@@ -17,15 +24,20 @@ from .validation import (
     column_or_1d,
     indexable,
 )
+from sklearn.exceptions import DataConversionWarning
 
 __all__ = [
     "Bunch",
     "ClassifierTags",
+    "DataConversionWarning",
     "InputTags",
     "RegressorTags",
     "Tags",
     "TargetTags",
     "TransformerTags",
+    "_align_api_if_sparse",
+    "_safe_indexing",
+    "all_estimators",
     "as_float_array",
     "assert_all_finite",
     "check_X_y",
@@ -35,12 +47,18 @@ __all__ = [
     "check_scalar",
     "check_symmetric",
     "column_or_1d",
+    "compute_class_weight",
+    "compute_sample_weight",
+    "deprecated",
     "estimator_html_repr",
+    "gen_batches",
+    "gen_even_slices",
     "get_tags",
     "indexable",
     "metadata_routing",
+    "murmurhash3_32",
+    "resample",
+    "safe_mask",
+    "safe_sqr",
+    "shuffle",
 ]
-
-# Marks this stub as incomplete, so that the names that aren't stubbed yet resolve to `Any`.
-# TODO: remove this once all of `sklearn.utils` is stubbed
-def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

@@ -15,6 +15,7 @@ from sklearn._typing import (
     Sparse,
     ToFloat1D2D,
     ToLabel1D,
+    ToLabel1D2D,
     ToLabel1DOrIndicator,
     ToRandomState,
     ToStr1D,
@@ -29,6 +30,7 @@ def _verbose(verbose: Int | Bool) -> None: ...
 def _random_state(random_state: ToRandomState | None) -> None: ...
 def _label(pos_label: Label) -> None: ...
 def _labels(y: ToLabel1D) -> None: ...
+def _labels_of_outputs(y: ToLabel1D2D) -> None: ...
 def _labels_or_indicator(y: ToLabel1DOrIndicator) -> None: ...
 def _names(feature_names: ToStr1D) -> None: ...
 def _sparse(X: Sparse) -> None: ...
@@ -164,6 +166,35 @@ _labels([[0, 1], [1, 0]])  # type: ignore[list-item]  # pyright: ignore[reportAr
 _labels([0, None, 1])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _labels(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _labels(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# ToLabel1D2D
+
+_labels_of_outputs(y)
+_labels_of_outputs(y_str)
+_labels_of_outputs(y_object)
+_labels_of_outputs([0, 1, 1])
+_labels_of_outputs(("spam", "ham", "spam"))
+_labels_of_outputs(range(3))
+# with several outputs, there is a row for each sample, and a column for each output
+_labels_of_outputs(X > 0.5)
+_labels_of_outputs([[0, 1], [1, 1]])
+_labels_of_outputs([["spam", "yes"], ["ham", "no"]])
+_labels_of_outputs([y_str, y_str])
+# the rows of a list can hold different kinds of labels
+_labels_of_outputs([[0, 1.0], [1, 1]])
+_labels_of_outputs([["spam", 1], ["ham", 0]])
+# NOTE: A list that mixes labels and rows is accepted as well, see the note in `sklearn-stubs/_typing.pyi`.
+_labels_of_outputs(["spam", ["ham", "spam"]])
+
+# there are at most two dimensions
+_labels_of_outputs([[[0, 1]]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_of_outputs(y_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_of_outputs([0, None, 1])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_of_outputs([[0, None], [1, 1]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_of_outputs(X_csr_matrix)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_of_outputs(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_labels_of_outputs(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # ToLabel1DOrIndicator

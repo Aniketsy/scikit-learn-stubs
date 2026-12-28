@@ -24,10 +24,10 @@ sklearn\.base\.(Cluster|Outlier)Mixin\.fit_predict
 # uses, and it can add the metadata that it requests
 sklearn\.callback\._base\.FitCallback\.on_fit_task_(begin|end)
 
-# not defined by the Cython modules themselves: Cython adds `__test__` to each of its modules, and `gammaln` is imported
-# from scipy, which stubtest cannot tell for a `numpy.ufunc`
+# not defined by the Cython modules themselves: Cython adds `__test__` to each of its modules, and `__pyx_capi__` to those with
+# functions for other Cython modules. `gammaln` is imported from scipy, which stubtest cannot tell for a `numpy.ufunc`
 # NOTE: these entries are optional as well, because `--ignore-missing-stub` hides what they are for
-(sklearn\.(\w+\.)*\w+\.__test__)?
+(sklearn\.(\w+\.)*\w+\.__(test|pyx_capi)__)?
 (sklearn\.metrics\.cluster\._expected_mutual_info_fast\.gammaln)?
 
 # not part of the module: the loop that builds the scorers of "precision", "recall", "f1" and "jaccard" leaves its

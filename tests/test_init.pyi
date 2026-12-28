@@ -36,9 +36,7 @@ assert_type(sklearn.exceptions.NotFittedError("This estimator is not fitted yet.
 assert_type(sklearn.callback.ScoringMonitor(scoring_train="accuracy"), ScoringMonitor)
 assert_type(sklearn.metrics.r2_score([3, -0.5, 2, 7], [2.5, 0.0, 2, 8]), float)
 
-# the names of `sklearn.utils` that have not been stubbed yet are `Any`
-assert_type(sklearn.utils.resample, Any)
-# and so is every name that is missing in the stub of `sklearn` itself, which includes the names that do not exist
+# every name that is missing in the stub of `sklearn` itself is `Any`, which includes the names that do not exist
 assert_type(sklearn.does_not_exist, Any)
 
 # a star-import, as in scikit-learn's own `test_init.py`, brings the names of `__all__`

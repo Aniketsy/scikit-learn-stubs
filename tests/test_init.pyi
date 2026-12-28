@@ -28,6 +28,7 @@ assert_type(sklearn.base.clone(estimator), BaseEstimator)
 assert_type(sklearn.base.is_classifier(estimator), bool)
 assert_type(sklearn.utils.Bunch(a=1), Bunch)
 assert_type(sklearn.utils.get_tags(estimator), Tags)
+assert_type(sklearn.utils.validation.has_fit_parameter(estimator, "sample_weight"), bool)
 assert_type(sklearn.utils.metadata_routing.MetadataRouter(owner=estimator), MetadataRouter)
 
 # and so are the submodules that are in `sklearn.__all__`, which are imported on their first use
@@ -36,7 +37,7 @@ assert_type(sklearn.callback.ScoringMonitor(scoring_train="accuracy"), ScoringMo
 assert_type(sklearn.metrics.r2_score([3, -0.5, 2, 7], [2.5, 0.0, 2, 8]), float)
 
 # the names of `sklearn.utils` that have not been stubbed yet are `Any`
-assert_type(sklearn.utils.check_array, Any)
+assert_type(sklearn.utils.resample, Any)
 # and so is every name that is missing in the stub of `sklearn` itself, which includes the names that do not exist
 assert_type(sklearn.does_not_exist, Any)
 

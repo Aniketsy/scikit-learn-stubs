@@ -301,6 +301,17 @@ uv run dprint fmt
 
 See <https://typing.python.org/en/latest/guides/writing_stubs.html#style-guide>.
 
+## Commit message style
+
+Use [Gitmoji](https://gitmoji.dev/) for commit messages and PR titles, for example:
+
+- ✨ Add stubs for `sklearn.pipeline`
+- 🐛 Fix the return type of `roc_curve`
+- 📝 Improve the README
+
+For VSCode and VSCodium users, it can be convenient to use the
+[`gitmoji-vscode`](https://github.com/seatonjiang/gitmoji-vscode) extension for this.
+
 [`Any` trick]: https://typing.python.org/en/latest/guides/writing_stubs.html#the-any-trick
 [dprint]: https://github.com/dprint/dprint
 [incomplete stubs]: https://typing.python.org/en/latest/guides/writing_stubs.html#incomplete-stubs

@@ -7,7 +7,7 @@ import optype.numpy as onp
 
 import sklearn.pipeline
 from sklearn._typing import Bool
-from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin, clone
+from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin, TransformerMixin, clone
 from sklearn.callback import CallbackContext, CallbackSupportMixin
 from sklearn.pipeline import *
 from sklearn.utils import Bunch, Tags
@@ -255,6 +255,51 @@ pipe._fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyr
 pipe._fit(X, y, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 pipe._fit(X, y, routed_params, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 pipe._fit(X, y, routed_params, {}, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# make_pipeline
+
+# an estimator does not have to inherit from `BaseEstimator`
+class _FitsAndTransforms:
+    def fit(self, /, X: onp.ToFloat2D, y: object = None) -> Self: ...
+    def transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[np.float64]: ...
+
+transformer: TransformerMixin
+classifier: ClassifierMixin
+regressor: RegressorMixin
+any_estimators: list[BaseEstimator]
+# a type-checker does not always know that this text is "passthrough"
+step_name: str
+
+assert_type(make_pipeline(_Scaler(), _Model()), Pipeline)
+assert_type(make_pipeline(_FitsAndTransforms(), pipe), Pipeline)
+assert_type(make_pipeline("passthrough", None, model), Pipeline)
+assert_type(make_pipeline(scaler if flag else "passthrough", step_name, model), Pipeline)
+assert_type(make_pipeline(transformer, classifier), Pipeline)
+assert_type(make_pipeline(transformer, regressor), Pipeline)
+assert_type(make_pipeline(*any_estimators, model), Pipeline)
+assert_type(make_pipeline(pipe[:-1], pipe[-1], pipe.named_steps.model), Pipeline)
+assert_type(make_pipeline(scaler, model, memory="cache", transform_input=["X_val"], verbose=True), Pipeline)
+assert_type(make_pipeline(scaler, model, memory=memory, transform_input=input_names, verbose=flag), Pipeline)
+assert_type(make_pipeline(scaler, model, memory=None, transform_input=None, verbose=np.True_), Pipeline)
+
+# the steps are not passed like to `Pipeline`: they get their names from their classes
+make_pipeline(("scale", scaler), ("model", model))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline([scaler, model])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline({"scale": scaler, "model": model})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(*steps)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(steps=[scaler, model])  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+make_pipeline(scaler, model, True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, X, y)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, memory=True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, memory=Path("cache"))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, transform_input="X_val")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, transform_input=[1])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, transform_input=(1,))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, transform_input={"X_val"})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, transform_input=True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, verbose=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_pipeline(scaler, model, verbose=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # the names of the module that aren't stubbed yet are `Any`

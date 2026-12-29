@@ -45,7 +45,7 @@ That's all: there is nothing to import. Run your type-checker as usual.
 
 ## Progress
 
-So far, 193 of the 582 functions and classes in the
+So far, 194 of the 582 functions and classes in the
 [scikit-learn API reference](https://scikit-learn.org/1.10/api/index.html) are typed:
 
 | Module                    | Typed    | For example                                      |
@@ -56,7 +56,7 @@ So far, 193 of the 582 functions and classes in the
 | `sklearn.callback`        | all 8    | `ProgressBar`                                    |
 | `sklearn`                 | all 4    | `set_config`, `config_context`                   |
 | `sklearn.utils`           | 52 of 69 | `check_array`, `shuffle`, `Bunch`                |
-| `sklearn.pipeline`        | 1 of 4   | `Pipeline`                                       |
+| `sklearn.pipeline`        | 2 of 4   | `Pipeline`, `make_pipeline`                      |
 | `sklearn.preprocessing`   | next     | `StandardScaler`, `OneHotEncoder`                |
 | `sklearn.model_selection` | next     | `train_test_split`, `GridSearchCV`               |
 | `sklearn.linear_model`    | next     | `LogisticRegression`, `Ridge`                    |

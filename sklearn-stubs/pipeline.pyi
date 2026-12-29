@@ -6,7 +6,8 @@ import numpy as np
 import optype.numpy as onp
 
 from sklearn._config import _TransformOutput
-from sklearn._typing import Bool, ToStr1D
+from sklearn._typing import Bool, Estimator, ToStr1D
+from sklearn.base import ClassifierMixin, RegressorMixin, TransformerMixin
 from sklearn.callback import CallbackContext, CallbackSupportMixin
 from sklearn.utils._bunch import Bunch
 from sklearn.utils._metadata_requests import MetadataRouter
@@ -15,7 +16,7 @@ from sklearn.utils._tags import Tags
 from sklearn.utils.metaestimators import _BaseComposition
 from sklearn.utils.validation import _HasCache
 
-__all__ = ["Pipeline"]
+__all__ = ["Pipeline", "make_pipeline"]
 
 # NOTE: The data (`X`, `y`, `sample_weight`, and the other metadata) is passed on to the steps. What these accept depends on the
 # estimators, so the data is annotated as `Any`. The results come from the last step. They are nearly always an array, but not
@@ -113,5 +114,16 @@ class Pipeline(CallbackSupportMixin, _BaseComposition):
     @override
     def get_metadata_routing(self, /) -> MetadataRouter: ...
 
-# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `make_pipeline`) resolve to `Any`.
+# NOTE: A step is an estimator, and not a tuple with a name like in `Pipeline`. It can also be `None` or `"passthrough"`. Every
+# `str` is accepted, because mypy infers a `str` for this text in e.g. `scaler = StandardScaler() if flag else "passthrough"`.
+#
+# NOTE: A mixin has no `fit`, but a value that is only known as e.g. a `ClassifierMixin` is assumed to be an estimator.
+def make_pipeline(
+    *steps: Estimator | ClassifierMixin | RegressorMixin | TransformerMixin | str | None,
+    memory: str | _HasCache | None = None,
+    transform_input: list[str] | tuple[str, ...] | None = ("X_val",),
+    verbose: Bool = False,
+) -> Pipeline: ...
+
+# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `FeatureUnion`) resolve to `Any`.
 def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

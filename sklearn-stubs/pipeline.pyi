@@ -1,12 +1,12 @@
 from _typeshed import Incomplete
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from typing import Any, Self, SupportsIndex, overload, override
 
 import numpy as np
 import optype.numpy as onp
 
 from sklearn._config import _TransformOutput
-from sklearn._typing import Bool, Estimator, ToStr1D
+from sklearn._typing import Bool, Estimator, Float, Int, ToStr1D
 from sklearn.base import ClassifierMixin, RegressorMixin, TransformerMixin
 from sklearn.callback import CallbackContext, CallbackSupportMixin
 from sklearn.utils._bunch import Bunch
@@ -16,7 +16,7 @@ from sklearn.utils._tags import Tags
 from sklearn.utils.metaestimators import _BaseComposition
 from sklearn.utils.validation import _HasCache
 
-__all__ = ["Pipeline", "make_pipeline"]
+__all__ = ["FeatureUnion", "Pipeline", "make_pipeline"]
 
 # NOTE: The data (`X`, `y`, `sample_weight`, and the other metadata) is passed on to the steps. What these accept depends on the
 # estimators, so the data is annotated as `Any`. The results come from the last step. They are nearly always an array, but not
@@ -125,5 +125,69 @@ def make_pipeline(
     verbose: Bool = False,
 ) -> Pipeline: ...
 
-# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `FeatureUnion`) resolve to `Any`.
+# NOTE: The data is annotated as `Any`, like in `Pipeline`. The results of the transformers are joined into one array. It is a
+# sparse matrix if one of them is sparse, or a dataframe if `set_output` was used, so it is annotated as `Any` as well.
+class FeatureUnion(TransformerMixin, _BaseComposition):
+    transformer_list: list[tuple[str, Any]]
+    n_jobs: Int | None
+    transformer_weights: Mapping[str, Float] | None
+    verbose: Bool
+    verbose_feature_names_out: Bool
+
+    # NOTE: An item of `transformer_list` is a tuple of a name and a transformer, `"drop"`, or `"passthrough"`. The parameter and
+    # the attribute are annotated like the `steps` of a `Pipeline`, for the same reasons.
+    def __init__(
+        self,
+        /,
+        transformer_list: Sequence[tuple[str, Any]],
+        *,
+        n_jobs: Int | None = None,
+        transformer_weights: Mapping[str, Float] | None = None,
+        verbose: Bool = False,
+        verbose_feature_names_out: Bool = True,
+    ) -> None: ...
+
+    #
+    @override
+    def set_output(self, /, *, transform: _TransformOutput | None = None) -> Self: ...
+    @property
+    def named_transformers(self, /) -> Bunch: ...
+    @override
+    def get_params(self, /, deep: bool = True) -> dict[str, Any]: ...
+    @override
+    def set_params(self, /, **kwargs: Any) -> Self: ...
+
+    #
+    def _validate_transformers(self, /) -> None: ...
+    def _validate_transformer_weights(self, /) -> None: ...
+    def _iter(self, /) -> Iterator[tuple[str, Any, Float | None]]: ...
+    def get_feature_names_out(self, /, input_features: ToStr1D | None = None) -> onp.Array1D[np.object_]: ...
+    def _add_prefix_for_feature_names_out(
+        self, /, transformer_with_feature_names_out: Sequence[tuple[str, ToStr1D]]
+    ) -> onp.Array1D[np.object_]: ...
+
+    #
+    def fit(self, /, X: Any, y: Any = None, **fit_params: Any) -> Self: ...
+    @override
+    def fit_transform(self, /, X: Any, y: Any = None, **params: Any) -> Any: ...
+    def _log_message(self, /, name: str, idx: int, total: int) -> str | None: ...
+    def _parallel_func[T](self, /, X: Any, y: Any, func: Callable[..., T], routed_params: Mapping[str, Any]) -> list[T]: ...
+    def transform(self, /, X: Any, **params: Any) -> Any: ...
+    def _hstack(self, /, Xs: Sequence[Any]) -> Any: ...
+    def _update_transformer_list(self, /, transformers: Iterable[Any]) -> None: ...
+
+    #
+    @property
+    def n_features_in_(self, /) -> int: ...
+    @property
+    def feature_names_in_(self, /) -> onp.Array1D[np.object_]: ...
+    def __sklearn_is_fitted__(self, /) -> bool: ...
+    def _sk_visual_block_(self, /) -> _VisualBlock: ...
+    def __getitem__(self, name: str, /) -> Any: ...
+    @override
+    def get_metadata_routing(self, /) -> MetadataRouter: ...
+    @override
+    def __sklearn_tags__(self, /) -> Tags: ...
+
+# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `make_union`) resolve to `Any`.
 def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

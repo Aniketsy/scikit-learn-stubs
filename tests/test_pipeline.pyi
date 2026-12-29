@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal, Self, assert_type, override
 
@@ -6,7 +6,7 @@ import numpy as np
 import optype.numpy as onp
 
 import sklearn.pipeline
-from sklearn._typing import Bool
+from sklearn._typing import Bool, Float, Int
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin, TransformerMixin, clone
 from sklearn.callback import CallbackContext, CallbackSupportMixin
 from sklearn.pipeline import *
@@ -300,6 +300,182 @@ make_pipeline(scaler, model, transform_input={"X_val"})  # type: ignore[arg-type
 make_pipeline(scaler, model, transform_input=True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 make_pipeline(scaler, model, verbose=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 make_pipeline(scaler, model, verbose=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# FeatureUnion: creating a union
+
+transformers: list[tuple[str, Any]]
+# this is not a `list[tuple[str, Any]]`, because lists are invariant
+literal_transformers: list[tuple[Literal["scale", "other"], _Scaler]]
+int_weights: Mapping[str, int]
+np_weights: dict[str, np.float32]
+# the names of its transformers are "scale" and "other"
+union: FeatureUnion
+
+assert_type(FeatureUnion([("scale", _Scaler()), ("inner", FeatureUnion(transformers))]), FeatureUnion)
+assert_type(FeatureUnion((("scale", _Scaler()), ("other", _FitsAndTransforms()))), FeatureUnion)
+assert_type(FeatureUnion(transformer_list=[("same", "passthrough"), ("skip", "drop"), ("scale", scaler)]), FeatureUnion)
+assert_type(FeatureUnion(literal_transformers), FeatureUnion)
+assert_type(FeatureUnion([(name, _Scaler()) for name in names], n_jobs=2, verbose=True), FeatureUnion)
+assert_type(FeatureUnion(transformers, n_jobs=np_index, verbose=flag, verbose_feature_names_out=flag), FeatureUnion)
+assert_type(FeatureUnion(transformers, n_jobs=None, verbose=np.True_, verbose_feature_names_out=np.False_), FeatureUnion)
+assert_type(FeatureUnion(transformers, transformer_weights={"scale": 2, "other": 0.5}), FeatureUnion)
+assert_type(FeatureUnion(transformers, transformer_weights=int_weights, verbose_feature_names_out=False), FeatureUnion)
+assert_type(FeatureUnion(transformers, transformer_weights=np_weights), FeatureUnion)
+assert_type(FeatureUnion(transformers, transformer_weights=None), FeatureUnion)
+assert_type(clone(union), FeatureUnion)
+
+FeatureUnion()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+FeatureUnion(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion([scaler, scaler])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(("scale", scaler), ("other", scaler))  # type: ignore[arg-type, call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count, bad-argument-type]
+FeatureUnion(("scale", scaler))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion({"scale": scaler, "other": scaler})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion([(1, scaler)])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion([("scale", scaler, 2.0)])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# it is needed more than once
+FeatureUnion((name, _Scaler()) for name in names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, 2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+FeatureUnion(transformers, n_jobs=0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, n_jobs="all")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, weights={"scale": 2.0})  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+FeatureUnion(transformers, transformer_weights=2.0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, transformer_weights=[2.0, 0.5])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, transformer_weights={"scale": "2"})  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-assignment]
+FeatureUnion(transformers, transformer_weights={1: 2.0})  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-assignment]
+FeatureUnion(transformers, verbose=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, verbose=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, verbose_feature_names_out=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+FeatureUnion(transformers, verbose_feature_names_out=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# only a `ColumnTransformer` accepts a format for the names
+FeatureUnion(transformers, verbose_feature_names_out="{transformer_name}_{feature_name}")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+assert_type(union.transformer_list, list[tuple[str, Any]])
+assert_type(union.transformer_list[0][1].mean_, Any)
+assert_type(union.transformer_list.append(("last", scaler)), None)
+assert_type(union.n_jobs, Int | None)
+assert_type(union.transformer_weights, Mapping[str, Float] | None)
+assert_type(union.verbose, Bool)
+assert_type(union.verbose_feature_names_out, Bool)
+
+union.transformer_list.append(scaler)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+# it is a transformer, and a `BaseEstimator`
+union_transformer: TransformerMixin = union
+union_composition: _BaseComposition = union
+
+###
+# FeatureUnion: its methods and attributes
+
+assert_type(union.fit(X, y), FeatureUnion)
+assert_type(union.fit(X), FeatureUnion)
+assert_type(union.fit(X=texts, y=names, sample_weight=None), FeatureUnion)
+assert_type(union.fit_transform(X, y), Any)
+assert_type(union.fit_transform(texts), Any)
+assert_type(union.fit_transform(X=X, y=names, sample_weight=None), Any)
+assert_type(union.transform(texts), Any)
+assert_type(union.transform(X=X, copy=None), Any)
+assert_type(union["scale"].mean_, Any)
+assert_type(union.named_transformers, Bunch)
+assert_type(union.named_transformers.scale.mean_, Any)
+assert_type(union.n_features_in_, int)
+assert_type(union.feature_names_in_, onp.Array1D[np.object_])
+assert_type(union.get_feature_names_out(), onp.Array1D[np.object_])
+assert_type(union.get_feature_names_out(["a", "b"]), onp.Array1D[np.object_])
+assert_type(union.get_feature_names_out(feature_names), onp.Array1D[np.object_])
+assert_type(union.get_feature_names_out(input_features=None), onp.Array1D[np.object_])
+assert_type(union.get_params(), dict[str, Any])
+assert_type(union.get_params(deep=flag), dict[str, Any])
+assert_type(union.set_params(other="drop", n_jobs=2), FeatureUnion)
+assert_type(union.set_output(), FeatureUnion)
+assert_type(union.set_output(transform="pandas"), FeatureUnion)
+assert_type(union.set_output(transform="polars").set_output(transform=None), FeatureUnion)
+assert_type(union.set_output(transform="default"), FeatureUnion)
+assert_type(union.get_metadata_routing(), MetadataRouter)
+assert_type(union.__sklearn_tags__(), Tags)
+assert_type(union.__sklearn_is_fitted__(), bool)
+
+union.fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+union.fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+union.fit_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+union.fit_transform(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+union.transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+union.transform(X, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+# unlike the steps of a pipeline, the transformers are only selected by their names
+union[0]  # type: ignore[index]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-index]
+union[:1]  # type: ignore[index]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-index]
+len(union)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union.named_transformers = Bunch()  # type: ignore[misc]  # pyright: ignore[reportAttributeAccessIssue]  # pyrefly: ignore[read-only]
+union.get_feature_names_out(2)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union.get_params("yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union.set_params({"n_jobs": 2})  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+union.set_output("pandas")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+union.set_output(transform="numpy")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# FeatureUnion: what a subclass can use and replace
+
+class _NamedUnion(FeatureUnion):
+    name: str
+
+    def __init__(
+        self,
+        /,
+        transformer_list: list[tuple[str, Any]],
+        *,
+        name: str = "union",
+        n_jobs: int | None = None,
+        transformer_weights: dict[str, float] | None = None,
+    ) -> None: ...
+    @override
+    def _iter(self, /) -> filter[tuple[str, Any, float | None]]: ...
+    @override
+    def fit_transform(self, /, X: onp.ToFloat2D, y: object = None, **params: Any) -> onp.Array2D[np.float64]: ...
+    @override
+    def transform(self, /, X: onp.ToFloat2D, **params: Any) -> onp.Array2D[np.float64]: ...
+    @override
+    def _hstack(self, /, Xs: Sequence[onp.Array2D[np.float64]]) -> onp.Array2D[np.float64]: ...
+
+def _count(transformer: object, X: object, y: object, weight: float | None, *, params: object, **kwargs: object) -> int: ...
+
+named_union: _NamedUnion
+union_params: Mapping[str, Bunch]
+
+assert_type(named_union.fit(X, y), _NamedUnion)
+assert_type(named_union.fit(X).transform(X), onp.Array2D[np.float64])
+assert_type(named_union.set_params(name="other"), _NamedUnion)
+assert_type(named_union.set_output(transform="default"), _NamedUnion)
+
+assert_type(union._validate_transformers(), None)
+assert_type(union._validate_transformer_weights(), None)
+assert_type(union._iter(), Iterator[tuple[str, Any, Float | None]])
+assert_type(union._add_prefix_for_feature_names_out([("scale", names), ("other", feature_names)]), onp.Array1D[np.object_])
+assert_type(
+    union._add_prefix_for_feature_names_out(transformer_with_feature_names_out=(("scale", names),)), onp.Array1D[np.object_]
+)
+assert_type(union._log_message("scale", 1, 2), str | None)
+assert_type(union._log_message(name="scale", idx=index, total=2), str | None)
+assert_type(union._parallel_func(X, y, _count, union_params), list[int])
+assert_type(union._parallel_func(X=texts, y=None, func=_count, routed_params=Bunch(**union_params)), list[int])
+assert_type(union._hstack([X, X]), Any)
+assert_type(union._hstack(Xs=(X, X)), Any)
+assert_type(union._update_transformer_list([scaler, scaler]), None)
+assert_type(union._update_transformer_list(transformers=(transformer for _, transformer in transformers)), None)
+assert_type(union._sk_visual_block_(), _VisualBlock)
+
+union._add_prefix_for_feature_names_out({"scale": names})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._add_prefix_for_feature_names_out([scaler])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._add_prefix_for_feature_names_out([(1, names)])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._add_prefix_for_feature_names_out([("scale", 1)])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._log_message("scale")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+union._log_message(1, 1, 2)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._log_message("scale", "1", 2)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._log_message("scale", 1, "2")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._parallel_func(X, y, None, union_params)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._parallel_func(X, y, _count, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._hstack(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._hstack(x for x in [X, X])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+union._update_transformer_list(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # the names of the module that aren't stubbed yet are `Any`

@@ -478,6 +478,46 @@ union._hstack(x for x in [X, X])  # type: ignore[arg-type]  # pyright: ignore[re
 union._update_transformer_list(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
+# make_union
+
+assert_type(make_union(_Scaler(), scaler), FeatureUnion)
+assert_type(make_union(_FitsAndTransforms(), union, pipe[:-1]), FeatureUnion)
+assert_type(make_union("drop", "passthrough", scaler), FeatureUnion)
+assert_type(make_union(scaler if flag else "drop", step_name), FeatureUnion)
+assert_type(make_union(transformer, *any_estimators), FeatureUnion)
+assert_type(make_union(union["scale"], union.named_transformers.other), FeatureUnion)
+assert_type(make_union(scaler, n_jobs=2, verbose=True, verbose_feature_names_out=False), FeatureUnion)
+assert_type(make_union(scaler, n_jobs=np_index, verbose=flag, verbose_feature_names_out=flag), FeatureUnion)
+assert_type(make_union(scaler, n_jobs=None, verbose=np.True_, verbose_feature_names_out=np.False_), FeatureUnion)
+
+# the transformers are not passed like to `FeatureUnion`: they get their names from their classes
+make_union(("scale", scaler), ("other", scaler))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union([scaler, scaler])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union({"scale": scaler, "other": scaler})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(*transformers)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(transformer_list=[scaler, scaler])  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+# `None` is only possible in a pipeline
+make_union(scaler, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# these are not known to have a `transform`
+make_union(scaler, classifier)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, regressor)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# everything that is passed without a name is a transformer
+make_union(scaler, 2)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, X)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# only `FeatureUnion` has weights
+make_union(scaler, transformer_weights={"_scaler": 2})  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+make_union(scaler, n_jobs="all")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, n_jobs=0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, verbose=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, verbose=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, verbose="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, verbose_feature_names_out=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, verbose_feature_names_out=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+make_union(scaler, verbose_feature_names_out="{transformer_name}_{feature_name}")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
 # the names of the module that aren't stubbed yet are `Any`
 
 assert_type(sklearn.pipeline.does_not_exist, Any)

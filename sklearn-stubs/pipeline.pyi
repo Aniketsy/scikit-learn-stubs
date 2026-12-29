@@ -16,7 +16,7 @@ from sklearn.utils._tags import Tags
 from sklearn.utils.metaestimators import _BaseComposition
 from sklearn.utils.validation import _HasCache
 
-__all__ = ["FeatureUnion", "Pipeline", "make_pipeline"]
+__all__ = ["FeatureUnion", "Pipeline", "make_pipeline", "make_union"]
 
 # NOTE: The data (`X`, `y`, `sample_weight`, and the other metadata) is passed on to the steps. What these accept depends on the
 # estimators, so the data is annotated as `Any`. The results come from the last step. They are nearly always an array, but not
@@ -189,5 +189,14 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
     @override
     def __sklearn_tags__(self, /) -> Tags: ...
 
-# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `make_union`) resolve to `Any`.
+# NOTE: A transformer is not a tuple with a name, unlike in `FeatureUnion`. It can also be `"drop"` or `"passthrough"`, but not
+# `None` like a step of `make_pipeline`. Every `str` is accepted, for the same reason as there.
+def make_union(
+    *transformers: Estimator | TransformerMixin | str,
+    n_jobs: Int | None = None,
+    verbose: Bool = False,
+    verbose_feature_names_out: Bool = True,
+) -> FeatureUnion: ...
+
+# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `_fit_transform_one`) resolve to `Any`.
 def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

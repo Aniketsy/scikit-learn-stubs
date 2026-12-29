@@ -1,4 +1,6 @@
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Generator, Iterator, Mapping
+from functools import partial
+from types import FunctionType
 from typing import Any, Literal, assert_type
 
 import numpy as np
@@ -7,7 +9,17 @@ import pytest
 import sklearn.utils.estimator_checks
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.utils import Tags
-from sklearn.utils.estimator_checks import _CheckCallback, _CheckResult, check_estimator, parametrize_with_checks
+from sklearn.utils._tags import _HasTags
+from sklearn.utils.estimator_checks import (
+    _Check,
+    _CheckCallback,
+    _CheckResult,
+    check_estimator,
+    estimator_checks_generator,
+    parametrize_with_checks,
+)
+
+type _Mark = Literal["xfail", "skip"] | None
 
 class _Regressor(RegressorMixin, BaseEstimator): ...
 
@@ -17,6 +29,10 @@ class _DuckTyped:
 
 class _WithoutTags:
     def fit(self, X: object, y: object) -> object: ...
+
+type _Checks = Generator[tuple[_Regressor, _Check]]
+type _SkippedChecks = Generator[tuple[_Regressor, Callable[[_HasTags], None]]]
+type _MarkedChecks = Generator[tuple[_Regressor, _Check] | pytest.ParameterSet]
 
 # the callback of the documentation
 def _log(
@@ -52,10 +68,133 @@ regressors: list[_Regressor]
 regressors_by_name: dict[str, _Regressor]
 regressors_iterator: Iterator[_Regressor]
 flag: bool
+mark: _Mark
+check: _Check
 reasons: dict[str, str]
 reasons_mapping: Mapping[str, str]
 result: _CheckResult
 callback: _CheckCallback
+
+###
+# estimator_checks_generator
+
+assert_type(estimator_checks_generator(regressor), _Checks)
+assert_type(estimator_checks_generator(estimator=_DuckTyped()), Generator[tuple[_DuckTyped, _Check]])
+assert_type(
+    estimator_checks_generator(regressor, legacy=np.True_, expected_failed_checks=None, mark=None, xfail_strict=None), _Checks
+)
+assert_type(
+    estimator_checks_generator(regressor, legacy=flag, expected_failed_checks=reasons_mapping, xfail_strict=np.False_), _Checks
+)
+assert_type(estimator_checks_generator(regressor, xfail_strict=flag), _Checks)
+estimator_checks_generator(regressor, mark=mark)
+
+# a check that is skipped is a function
+assert_type(estimator_checks_generator(regressor, mark="skip"), _SkippedChecks)
+assert_type(
+    estimator_checks_generator(estimator=_DuckTyped(), mark="skip"), Generator[tuple[_DuckTyped, Callable[[_HasTags], None]]]
+)
+assert_type(
+    estimator_checks_generator(regressor, legacy=np.True_, expected_failed_checks=None, mark="skip", xfail_strict=None),
+    _SkippedChecks,
+)
+assert_type(
+    estimator_checks_generator(
+        regressor, legacy=flag, expected_failed_checks=reasons_mapping, mark="skip", xfail_strict=np.False_
+    ),
+    _SkippedChecks,
+)
+assert_type(estimator_checks_generator(regressor, mark="skip", xfail_strict=flag), _SkippedChecks)
+
+# a check that is marked is a `pytest.param(...)`
+assert_type(estimator_checks_generator(regressor, mark="xfail"), _MarkedChecks)
+assert_type(
+    estimator_checks_generator(estimator=_DuckTyped(), mark="xfail"), Generator[tuple[_DuckTyped, _Check] | pytest.ParameterSet]
+)
+assert_type(
+    estimator_checks_generator(regressor, legacy=np.True_, expected_failed_checks=None, mark="xfail", xfail_strict=None),
+    _MarkedChecks,
+)
+assert_type(
+    estimator_checks_generator(
+        regressor, legacy=flag, expected_failed_checks=reasons_mapping, mark="xfail", xfail_strict=np.False_
+    ),
+    _MarkedChecks,
+)
+assert_type(estimator_checks_generator(regressor, mark="xfail", xfail_strict=flag), _MarkedChecks)
+assert_type(
+    pytest.mark.parametrize(("estimator", "check"), estimator_checks_generator(regressor, mark="xfail")), pytest.MarkDecorator
+)
+
+# it needs an object, and not a class
+estimator_checks_generator(_Regressor)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-specialization]
+estimator_checks_generator(_Regressor, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(_Regressor, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(_WithoutTags())  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-specialization]
+estimator_checks_generator([regressor])  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-specialization]
+estimator_checks_generator([regressor], mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator([regressor], mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(None)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-specialization]
+estimator_checks_generator(None, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(None, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-type, missing-argument]
+estimator_checks_generator(mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-type, missing-argument]
+estimator_checks_generator(regressor, False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, on_fail=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, mark="skip", on_fail=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, mark="xfail", on_fail=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+
+# all other values for `mark` would do the same as "skip"
+estimator_checks_generator(regressor, mark="fail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, mark=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+
+# it needs a dictionary, and not a function
+estimator_checks_generator(regressor, expected_failed_checks=_get_reasons)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks=_get_reasons, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks=_get_reasons, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks=["check_x"])  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks=["check_x"], mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks=["check_x"], mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks={"check_x": None})  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks={"check_x": None}, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks={"check_x": None}, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks={1: "the reason"})  # type: ignore[dict-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks={1: "the reason"}, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, expected_failed_checks={1: "the reason"}, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+
+estimator_checks_generator(regressor, legacy=1)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, legacy=1, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, legacy=1, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, legacy=None)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, legacy=None, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, legacy=None, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, xfail_strict=1)  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, xfail_strict=1, mark="skip")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+estimator_checks_generator(regressor, xfail_strict=1, mark="xfail")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+
+###
+# a check of the generator
+
+as_partial: partial[None] = check
+assert_type(check(regressor), None)
+assert_type(check(_DuckTyped()), None)
+assert_type(check.keywords, dict[str, Any])
+assert_type(check.func.__name__, str)
+assert_type(check.func, FunctionType)  # type: ignore[assert-type]  # a `MethodType` in mypy
+assert_type([c.func.__name__ for _, c in estimator_checks_generator(regressor)], list[str])
+
+# it already has the name of the estimator
+check()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+check(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+check(_Regressor)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+check("_Regressor", regressor)  # type: ignore[arg-type, call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count, bad-argument-type]
+check(estimator=regressor)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+check.__name__  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+# a function has no `func`, and a `pytest.param(...)` has three values
+[c.func for _, c in estimator_checks_generator(regressor, expected_failed_checks=reasons, mark="skip")]  # type: ignore[attr-defined]  # pyright: ignore[reportFunctionMemberAccess]  # pyrefly: ignore[missing-attribute]
+[c for _, c in estimator_checks_generator(regressor, expected_failed_checks=reasons, mark="xfail")]  # type: ignore[misc]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-unpacking]
 
 ###
 # parametrize_with_checks

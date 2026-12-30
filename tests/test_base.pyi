@@ -303,10 +303,11 @@ decomposer.fit_transform(X, sample_weight=weights)  # type: ignore[call-arg]  # 
 assert_type(transformer.set_output(), _Transformer)
 assert_type(transformer.set_output(transform=None), _Transformer)
 assert_type(transformer.set_output(transform="default"), _Transformer)
-assert_type(transformer.set_output(transform="pandas").set_output(transform="polars"), _Transformer)
+assert_type(transformer.set_output(transform="pandas"), Any)
+assert_type(transformer.set_output(transform="polars"), Any)
 
-transformer.set_output("pandas")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
-transformer.set_output(transform="numpy")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+transformer.set_output("pandas")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+transformer.set_output(transform="numpy")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 
 class _InvalidTransformer(TransformerMixin, BaseEstimator, auto_wrap_output_keys="transform"): ...  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType, reportGeneralTypeIssues]  # pyrefly: ignore[bad-argument-type]
 

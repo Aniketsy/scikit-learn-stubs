@@ -119,15 +119,16 @@ _wrap_method_output(_Transformer.transform, "transform")(transformer)  # type: i
 
 assert_type(transformer.set_output(), _Transformer)
 assert_type(transformer.set_output(transform="default"), _Transformer)
-assert_type(transformer.set_output(transform="pandas"), _Transformer)
-assert_type(transformer.set_output(transform="polars"), _Transformer)
 assert_type(transformer.set_output(transform=None), _Transformer)
-assert_type(_EstimatorWithSetOutput().set_output(transform="pandas"), _EstimatorWithSetOutput)
+assert_type(_EstimatorWithSetOutput().set_output(transform="default"), _EstimatorWithSetOutput)
+# with a dataframe as the output, `transform` no longer returns what its annotation says
+assert_type(transformer.set_output(transform="pandas"), Any)
+assert_type(transformer.set_output(transform="polars"), Any)
 assert_type(_EstimatorNoSetOutput._sklearn_auto_wrap_output_keys, set[str])
 assert_type(_EstimatorManyKeys()._sklearn_auto_wrap_output_keys, set[str])
 
-transformer.set_output("pandas")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
-transformer.set_output(transform="numpy")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+transformer.set_output("pandas")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+transformer.set_output(transform="numpy")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 
 class _InvalidKeys(_SetOutputMixin, auto_wrap_output_keys=["transform"]): ...  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType, reportGeneralTypeIssues]  # pyrefly: ignore[bad-argument-type]
 

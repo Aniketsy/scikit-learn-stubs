@@ -204,6 +204,7 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 | `"verbose"`                           | `int` or `bool`                     | `Int \| Bool`           |
 | `"random_state"`                      | `int, RandomState instance or None` | `ToRandomState \| None` |
 | `StrOptions({"a", "b"})`              | `{"a", "b"}`                        | `Literal["a", "b"]`     |
+| `tuple`                               | `tuple (min, max)`                  | `tuple[Float, Float]`   |
 
 - `Int`, `Float` and `Bool` also accept the scalars of numpy, e.g. the `np.int64` that
   `np.argmax` returns, like the validation of scikit-learn does. A plain `int` would
@@ -265,10 +266,14 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   an overload for `onp.ToFloat2D`, one for `sp.spmatrix`, and one for `sp.sparray`. For a
   `StandardScaler`, the results are an `onp.Array2D`, a `sp.csr_matrix` and a `sp.csr_array`.
   A dataframe becomes an array as well, so `scaler.transform(df).columns` is reported.
+- Some transformers do not accept sparse data, e.g. the `MinMaxScaler`. Their `transform` has
+  one signature, for `onp.ToFloat2D`.
 - The dtype of these results is `Any`, because they often replace the data. With the exact
   dtype, `X = scaler.fit_transform(X)` would be reported if `X` holds integers.
 - `fit_transform` is inherited from `TransformerMixin`, where its result is `Any`. Add it to
-  the stub of the transformer, with the same results as `transform`.
+  the stub of the transformer, with the same results as `transform`. Its `**fit_params` go to
+  `fit`. If `fit` only accepts `X` and `y`, leave them out, so that
+  `MinMaxScaler().fit_transform(X, sample_weight=w)` is reported: it raises an error.
 - After `set_output(transform="pandas")` the results are dataframes, but the type of the
   transformer does not show this. So `set_output` returns `Any` for `"pandas"` and `"polars"`,
   and `StandardScaler().set_output(transform="pandas").fit_transform(df)` is `Any` too. This
@@ -277,6 +282,8 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - What an attribute holds can depend on the parameters. It is annotated with what it holds
   with the default ones, and the rest is left to the [`Any` trick]: the `mean_` of a
   `StandardScaler` can be `None`, and is an `onp.Array1D[np.float64] | Any`.
+- The dtype of an attribute can depend on the data. Then it is `Any`: the `scale_` of a
+  `MinMaxScaler` is an `onp.Array1D[Any]`.
 
 ### Displays
 

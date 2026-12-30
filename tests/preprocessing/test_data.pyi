@@ -5,7 +5,7 @@ import optype.numpy as onp
 import scipy.sparse as sp
 
 import sklearn.preprocessing._data
-from sklearn._typing import Bool, Sparse
+from sklearn._typing import Bool, Float, Sparse
 from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin, clone
 from sklearn.callback import CallbackSupportMixin
 from sklearn.preprocessing import *
@@ -37,11 +37,15 @@ names: list[str]
 name: str
 flag: bool
 np_flag: np.bool
+np_int: np.int64
+np_float: np.float32
+limits: tuple[float, float]
 
 scaler: StandardScaler
+min_max: MinMaxScaler
 
 ###
-# creating a scaler
+# `StandardScaler`: creating it
 
 assert_type(StandardScaler(), StandardScaler)
 assert_type(StandardScaler(copy=False, with_mean=False, with_std=False), StandardScaler)
@@ -277,6 +281,177 @@ scaler._partial_fit(None, y, weights, "fit")  # type: ignore[arg-type]  # pyrigh
 scaler._partial_fit([0.5, 1.5], y, weights, "fit")  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 scaler._partial_fit(names, y, weights, "fit")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 scaler._partial_fit(X, y, "balanced", "fit")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# `MinMaxScaler`: creating it
+
+assert_type(MinMaxScaler(), MinMaxScaler)
+assert_type(MinMaxScaler((-1, 0.5)), MinMaxScaler)
+assert_type(MinMaxScaler((-1, np_int), copy=False, clip=True), MinMaxScaler)
+assert_type(MinMaxScaler((-1, np_float), copy=flag, clip=flag), MinMaxScaler)
+assert_type(MinMaxScaler(feature_range=(np_int, 2.5), copy=np_flag, clip=np_flag), MinMaxScaler)
+assert_type(MinMaxScaler(feature_range=(np_float, 2.5)), MinMaxScaler)
+assert_type(MinMaxScaler(limits), MinMaxScaler)
+assert_type(clone(min_max), MinMaxScaler)
+
+MinMaxScaler(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler([0, 1])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler((0,))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler((0, 1, 2))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler((None, 1))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler((0, None))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(("low", 1))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler((0, "high"))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler((0, 1), False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+MinMaxScaler(copy=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(copy=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(copy="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(clip=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(clip=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(clip="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MinMaxScaler(with_mean=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(min_max.feature_range, tuple[Float, Float])
+assert_type(min_max.copy, Bool)
+assert_type(min_max.clip, Bool)
+
+min_max_bases: tuple[OneToOneFeatureMixin, TransformerMixin, BaseEstimator] = (min_max, min_max, min_max)
+
+###
+# fitting it
+
+assert_type(min_max.fit(X), MinMaxScaler)
+assert_type(min_max.fit(X_nd), MinMaxScaler)
+assert_type(min_max.fit(X_int, y), MinMaxScaler)
+assert_type(min_max.fit(rows, None), MinMaxScaler)
+assert_type(min_max.fit(X=df, y=names), MinMaxScaler)
+assert_type(min_max.partial_fit(X), MinMaxScaler)
+assert_type(min_max.partial_fit(X_nd), MinMaxScaler)
+assert_type(min_max.partial_fit(X_int, y), MinMaxScaler)
+assert_type(min_max.partial_fit(rows, None), MinMaxScaler)
+assert_type(min_max.partial_fit(X=df, y=names), MinMaxScaler)
+
+min_max.fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+min_max.fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+min_max.fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+min_max.partial_fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+min_max.partial_fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.partial_fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.partial_fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.partial_fit(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.partial_fit(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.partial_fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+min_max.partial_fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(min_max.min_, onp.Array1D[Any])
+assert_type(min_max.scale_, onp.Array1D[Any])
+assert_type(min_max.data_min_, onp.Array1D[Any])
+assert_type(min_max.data_max_, onp.Array1D[Any])
+assert_type(min_max.data_range_, onp.Array1D[Any])
+assert_type(min_max.n_samples_seen_, int)
+assert_type(min_max.n_features_in_, int)
+assert_type(min_max.feature_names_in_, onp.Array1D[np.object_])
+
+min_max.min  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+min_max.mean_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# scaling data, and scaling it back
+
+assert_type(min_max.transform(X), onp.Array2D[Any])
+assert_type(min_max.transform(X_nd), onp.Array2D[Any])
+assert_type(min_max.transform(X_int), onp.Array2D[Any])
+assert_type(min_max.transform(rows), onp.Array2D[Any])
+assert_type(min_max.transform(X=df), onp.Array2D[Any])
+
+min_max.transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+min_max.transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.transform(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.transform(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.transform(X, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+min_max.transform(X, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+min_max.transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(min_max.inverse_transform(X), onp.Array2D[Any])
+assert_type(min_max.inverse_transform(X_nd), onp.Array2D[Any])
+assert_type(min_max.inverse_transform(X_int), onp.Array2D[Any])
+assert_type(min_max.inverse_transform(rows), onp.Array2D[Any])
+assert_type(min_max.inverse_transform(X=df), onp.Array2D[Any])
+
+min_max.inverse_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+min_max.inverse_transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.inverse_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.inverse_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.inverse_transform(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.inverse_transform(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.inverse_transform(X, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+min_max.inverse_transform(X, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+min_max.inverse_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(min_max.fit_transform(X), onp.Array2D[Any])
+assert_type(min_max.fit_transform(X_nd), onp.Array2D[Any])
+assert_type(min_max.fit_transform(X_int, y), onp.Array2D[Any])
+assert_type(min_max.fit_transform(rows, None), onp.Array2D[Any])
+assert_type(min_max.fit_transform(X=df, y=names), onp.Array2D[Any])
+
+min_max.fit_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+min_max.fit_transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit_transform(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit_transform(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+min_max.fit_transform(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+min_max.fit_transform(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+min_max.fit_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(min_max.set_output(transform="pandas").fit_transform(df).columns, Any)
+assert_type(min_max.set_output(transform="default").fit_transform(df), onp.Array2D[Any])
+
+###
+# its other methods
+
+assert_type(min_max.__sklearn_tags__(), Tags)
+
+# unlike a `StandardScaler`, it does not support callbacks
+min_max.set_callbacks()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# what a subclass can use and replace
+
+class _Symmetric(MinMaxScaler):
+    _parameter_constraints: dict[str, Any] = ...
+
+    margin: float
+
+    def __init__(self, /, feature_range: tuple[float, float] = (-1, 1), *, margin: float = 0) -> None: ...
+    @override
+    def fit(self, /, X: Any, y: object = None) -> Self: ...
+    @override
+    def transform(self, /, X: Any) -> Any: ...
+    @override
+    def fit_transform(self, /, X: Any, y: object = None, **fit_params: Any) -> Any: ...
+
+# this one replaces nothing
+class _Plain(MinMaxScaler): ...
+
+symmetric: _Symmetric
+plain: _Plain
+
+assert_type(symmetric.fit(X), _Symmetric)
+assert_type(symmetric.transform(X), Any)
+assert_type(plain.fit(X), _Plain)
+assert_type(plain.partial_fit(X), _Plain)
+
+assert_type(MinMaxScaler._parameter_constraints, dict[str, Any])
+assert_type(min_max._reset(), None)
 
 ###
 # the names that aren't stubbed yet are `Any`

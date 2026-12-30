@@ -5,12 +5,50 @@ import numpy as np
 import optype.numpy as onp
 import scipy.sparse as sp
 
-from sklearn._typing import Bool, Sparse
+from sklearn._typing import Bool, Float, Sparse
 from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.callback import CallbackSupportMixin
 from sklearn.utils._tags import Tags
 
-__all__ = ["StandardScaler"]
+__all__ = ["MinMaxScaler", "StandardScaler"]
+
+# NOTE: Unlike the `StandardScaler` below, this scaler does not accept sparse data. The dtype of the scaled data is annotated
+# as `Any`, for the same reason as there.
+class MinMaxScaler(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
+    _parameter_constraints: dict[str, Any] = ...
+
+    feature_range: tuple[Float, Float]
+    copy: Bool
+    clip: Bool
+
+    # NOTE: The dtype of these arrays follows the data: `float32` data gives `float32`, and integers give `float64`.
+    min_: onp.Array1D[Any]
+    scale_: onp.Array1D[Any]
+    data_min_: onp.Array1D[Any]
+    data_max_: onp.Array1D[Any]
+    data_range_: onp.Array1D[Any]
+    n_samples_seen_: int
+    n_features_in_: int
+    feature_names_in_: onp.Array1D[np.object_]
+
+    def __init__(self, /, feature_range: tuple[Float, Float] = (0, 1), *, copy: Bool = True, clip: Bool = False) -> None: ...
+
+    #
+    def _reset(self, /) -> None: ...
+    def fit(self, /, X: onp.ToFloat2D, y: Any = None) -> Self: ...
+    def partial_fit(self, /, X: onp.ToFloat2D, y: Any = None) -> Self: ...
+
+    #
+    def transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+    def inverse_transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+
+    # NOTE: This method is inherited at runtime. Its `**fit_params` are left out, because `fit` does not accept any.
+    @override
+    def fit_transform(self, /, X: onp.ToFloat2D, y: Any = None) -> onp.Array2D[Any]: ...
+
+    #
+    @override
+    def __sklearn_tags__(self, /) -> Tags: ...
 
 # NOTE: The scaled data is an array, or a CSR matrix if the data is sparse. For a dataframe it is an array as well, unless
 # `set_output` is used. The dtype is annotated as `Any`, because the scaled data often replaces the data: with the exact dtype,
@@ -96,6 +134,6 @@ class StandardScaler(CallbackSupportMixin, OneToOneFeatureMixin, TransformerMixi
     @override
     def set_inverse_transform_request(self, /, *, copy: bool | str | None = "$UNCHANGED$") -> Self: ...
 
-# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `MinMaxScaler`) resolve to `Any`.
+# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `MaxAbsScaler`) resolve to `Any`.
 # TODO: remove this once all of `sklearn.preprocessing._data` is stubbed
 def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

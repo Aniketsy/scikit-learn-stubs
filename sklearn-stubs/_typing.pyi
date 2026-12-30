@@ -1,6 +1,6 @@
 # NOTE(scikit-learn-stubs): This private module does not exist at runtime, so it can only be imported while type-checking.
 # It holds the types that the stubs share, so that the same kind of argument is annotated in the same way everywhere, see
-# the "Typing conventions" in `CONTRIBUTING.md`. It has no stable API.
+# `TYPING_CONVENTIONS.md`. It has no stable API.
 
 from collections.abc import Callable, Sequence
 from typing import Any, Literal, Protocol, type_check_only

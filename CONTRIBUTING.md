@@ -259,6 +259,25 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - A scorer is called as `scorer(estimator, X, y)`. A metric like `accuracy_score` only
   has two positional parameters, and is rejected as a `scoring`, like scikit-learn does.
 
+### Transformers
+
+- A transformer returns an array, or a sparse one if the data are sparse. So `transform` gets
+  an overload for `onp.ToFloat2D`, one for `sp.spmatrix`, and one for `sp.sparray`. For a
+  `StandardScaler`, the results are an `onp.Array2D`, a `sp.csr_matrix` and a `sp.csr_array`.
+  A dataframe becomes an array as well, so `scaler.transform(df).columns` is reported.
+- The dtype of these results is `Any`, because they often replace the data. With the exact
+  dtype, `X = scaler.fit_transform(X)` would be reported if `X` holds integers.
+- `fit_transform` is inherited from `TransformerMixin`, where its result is `Any`. Add it to
+  the stub of the transformer, with the same results as `transform`.
+- After `set_output(transform="pandas")` the results are dataframes, but the type of the
+  transformer does not show this. So `set_output` returns `Any` for `"pandas"` and `"polars"`,
+  and `StandardScaler().set_output(transform="pandas").fit_transform(df)` is `Any` too. This
+  does not help if `set_output` is called in a line of its own, or if `set_config` sets the
+  output of all transformers.
+- What an attribute holds can depend on the parameters. It is annotated with what it holds
+  with the default ones, and the rest is left to the [`Any` trick]: the `mean_` of a
+  `StandardScaler` can be `None`, and is an `onp.Array1D[np.float64] | Any`.
+
 ### Displays
 
 The displays plot with matplotlib, which ships its own types. Its classes are imported from
@@ -283,9 +302,8 @@ matplotlib itself:
 
 ### Not decided yet
 
-These are left to the first module that needs them: `cv`, data that is not numeric (e.g.
-the input of the encoders), and the dataframes that a transformer returns after
-`set_output`.
+These are left to the first module that needs them: `cv`, and data that is not numeric (e.g.
+the input of the encoders).
 
 The arrays of other libraries, which scikit-learn accepts and returns when its
 `array_api_dispatch` option is enabled, are not annotated either: the stubs describe what

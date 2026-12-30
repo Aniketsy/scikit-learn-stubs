@@ -1,6 +1,6 @@
 from collections.abc import Callable, Iterable
 from types import ModuleType
-from typing import Any, ClassVar, Final, Literal, Protocol, Self, TypedDict, runtime_checkable, type_check_only
+from typing import Any, ClassVar, Final, Literal, Protocol, Self, TypedDict, overload, runtime_checkable, type_check_only
 
 from sklearn._config import _TransformOutput
 from sklearn._typing import ToStr1D
@@ -69,7 +69,12 @@ class _SetOutputMixin:
     # of the wrapping with `auto_wrap_output_keys=None`.
     # NOTE: `transform` is limited to the containers that scikit-learn supports out of the box. At runtime, the
     # `container_lib` of an adapter that was added with `ADAPTERS_MANAGER.register` is accepted as well.
-    def set_output(self, /, *, transform: _TransformOutput | None = None) -> Self: ...
+    # NOTE: With a dataframe as the output, `transform` and `fit_transform` no longer return what their annotations say. So the
+    # result is `Any`, and so is everything that its methods return.
+    @overload
+    def set_output(self, /, *, transform: Literal["default"] | None = None) -> Self: ...
+    @overload
+    def set_output(self, /, *, transform: _TransformOutput | None) -> Any: ...
 
 # NOTE: This returns `None` if `estimator` is not able to transform.
 def _safe_set_output[EstimatorT](estimator: EstimatorT, *, transform: _TransformOutput | None = None) -> EstimatorT | None: ...

@@ -45,22 +45,22 @@ That's all: there is nothing to import. Run your type-checker as usual.
 
 ## Progress
 
-So far, 205 of the 582 functions and classes in the
+So far, 213 of the 582 functions and classes in the
 [scikit-learn API reference](https://scikit-learn.org/1.10/api/index.html) are typed:
 
-| Module                    | Typed    | For example                                      |
-| ------------------------- | -------- | ------------------------------------------------ |
-| `sklearn.metrics`         | all 103  | `accuracy_score`, `roc_curve`, `RocCurveDisplay` |
-| `sklearn.base`            | all 16   | `BaseEstimator`, `TransformerMixin`, `clone`     |
-| `sklearn.exceptions`      | all 9    | `NotFittedError`, `ConvergenceWarning`           |
-| `sklearn.callback`        | all 8    | `ProgressBar`                                    |
-| `sklearn`                 | all 4    | `set_config`, `config_context`                   |
-| `sklearn.utils`           | 61 of 69 | `check_array`, `shuffle`, `Bunch`                |
-| `sklearn.pipeline`        | all 4    | `Pipeline`, `make_pipeline`, `FeatureUnion`      |
-| `sklearn.preprocessing`   | next     | `StandardScaler`, `OneHotEncoder`                |
-| `sklearn.model_selection` | next     | `train_test_split`, `GridSearchCV`               |
-| `sklearn.linear_model`    | next     | `LogisticRegression`, `Ridge`                    |
-| all other modules         | later    | `RandomForestClassifier`, `KMeans`, `PCA`, `SVC` |
+| Module                    | Typed   | For example                                      |
+| ------------------------- | ------- | ------------------------------------------------ |
+| `sklearn.metrics`         | all 103 | `accuracy_score`, `roc_curve`, `RocCurveDisplay` |
+| `sklearn.base`            | all 16  | `BaseEstimator`, `TransformerMixin`, `clone`     |
+| `sklearn.exceptions`      | all 9   | `NotFittedError`, `ConvergenceWarning`           |
+| `sklearn.callback`        | all 8   | `ProgressBar`                                    |
+| `sklearn`                 | all 4   | `set_config`, `config_context`                   |
+| `sklearn.utils`           | all 69  | `check_array`, `shuffle`, `Bunch`                |
+| `sklearn.pipeline`        | all 4   | `Pipeline`, `make_pipeline`, `FeatureUnion`      |
+| `sklearn.preprocessing`   | next    | `StandardScaler`, `OneHotEncoder`                |
+| `sklearn.model_selection` | next    | `train_test_split`, `GridSearchCV`               |
+| `sklearn.linear_model`    | next    | `LogisticRegression`, `Ridge`                    |
+| all other modules         | later   | `RandomForestClassifier`, `KMeans`, `PCA`, `SVC` |
 
 You can already use this package if your code needs modules that are not typed yet. They keep working, but your
 type-checker knows less about them.

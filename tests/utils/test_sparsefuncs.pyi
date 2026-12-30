@@ -6,7 +6,15 @@ import optype.numpy as onp
 import scipy.sparse as sp
 
 import sklearn.utils.sparsefuncs
-from sklearn.utils.sparsefuncs import incr_mean_variance_axis, inplace_column_scale, mean_variance_axis
+from sklearn.utils.sparsefuncs import (
+    incr_mean_variance_axis,
+    inplace_column_scale,
+    inplace_csr_column_scale,
+    inplace_row_scale,
+    inplace_swap_column,
+    inplace_swap_row,
+    mean_variance_axis,
+)
 
 # the results of `mean_variance_axis` are `float32` or `float64`, like the data
 type _Array = onp.Array1D[np.float32 | np.float64]
@@ -197,6 +205,134 @@ inplace_column_scale(X, X.max(axis=0))  # type: ignore[arg-type]  # pyright: ign
 inplace_column_scale(X, dense)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 # `X` itself is changed, so there is no result to go on with
 inplace_column_scale(X, scale).toarray()  # type: ignore[attr-defined, func-returns-value]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# inplace_row_scale
+
+assert_type(inplace_row_scale(X, scale), None)
+assert_type(inplace_row_scale(X32, scale32), None)
+assert_type(inplace_row_scale(matrix, 1 / scale), None)
+assert_type(inplace_row_scale(X=array, scale=scale), None)
+assert_type(inplace_row_scale(X_int, scale_int), None)
+assert_type(inplace_row_scale(X, half), None)
+assert_type(inplace_row_scale(unknown, unknown_scale), None)
+if sp.issparse(unknown):
+    assert_type(inplace_row_scale(unknown, scale), None)
+
+inplace_row_scale(X)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_row_scale(scale=scale)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_row_scale(X, scale, True)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+inplace_row_scale(X, scale, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+inplace_row_scale(dense, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(None, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(one_dimension, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, [2.0, 3.0, 0.5, 1.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, 2.0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, scale_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, dense)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# the sums of the rows of a `csr_matrix` are a `np.matrix`, which has two dimensions
+inplace_row_scale(X, X.sum(axis=1))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, X.max(axis=1))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_row_scale(X, scale).toarray()  # type: ignore[attr-defined, func-returns-value]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# inplace_csr_column_scale
+
+assert_type(inplace_csr_column_scale(X, scale), None)
+assert_type(inplace_csr_column_scale(X_int, scale_int), None)
+assert_type(inplace_csr_column_scale(X=X, scale=scale32), None)
+assert_type(inplace_csr_column_scale(X, half), None)
+assert_type(inplace_csr_column_scale(unknown, unknown_scale), None)
+# the type-checkers have to know the format
+if sp.issparse(unknown) and unknown.format == "csr":
+    assert_type(inplace_csr_column_scale(unknown, scale), None)
+inplace_csr_column_scale(matrix, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(array, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# CSC data give no error message, but wrong numbers
+inplace_csr_column_scale(X32, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X.tocsc(), scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X.T, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+inplace_csr_column_scale(X)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_csr_column_scale(scale=scale)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_csr_column_scale(X, scale, True)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+inplace_csr_column_scale(X, scale, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+inplace_csr_column_scale(dense, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(None, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(one_dimension, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, [2.0, 3.0, 0.5, 1.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, 2.0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, scale_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, dense)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, X.max(axis=0))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_csr_column_scale(X, scale).toarray()  # type: ignore[attr-defined, func-returns-value]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# inplace_swap_row
+
+assert_type(inplace_swap_row(X, 0, 1), None)
+assert_type(inplace_swap_row(X32, np_count, 0), None)
+assert_type(inplace_swap_row(matrix, 0, np_count), None)
+assert_type(inplace_swap_row(X=array, m=0, n=-1), None)
+assert_type(inplace_swap_row(X_int, X_int.shape[0] - 1, 0), None)
+assert_type(inplace_swap_row(unknown, 0, 1), None)
+if sp.issparse(unknown):
+    assert_type(inplace_swap_row(unknown, 0, 1), None)
+
+inplace_swap_row(X, 0)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_swap_row(X, n=1)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_swap_row(m=0, n=1)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_swap_row(X, 0, 1, 2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+inplace_swap_row(X, 0, 1, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+inplace_swap_row(dense, 0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(None, 0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(one_dimension, 0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# only one row can be swapped with another one, and not several at once
+inplace_swap_row(X, scale_int, 0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0, scale_int)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, [0, 1], 0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0, [0, 1])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0.0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0, 1.0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, None, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, "a", 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0, "b")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_row(X, 0, 1).toarray()  # type: ignore[attr-defined, func-returns-value]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# inplace_swap_column
+
+assert_type(inplace_swap_column(X, 0, 1), None)
+assert_type(inplace_swap_column(X32, np_count, 0), None)
+assert_type(inplace_swap_column(matrix, 0, np_count), None)
+assert_type(inplace_swap_column(X=array, m=0, n=-1), None)
+assert_type(inplace_swap_column(X_int, X_int.shape[1] - 1, 0), None)
+assert_type(inplace_swap_column(unknown, 0, 1), None)
+if sp.issparse(unknown):
+    assert_type(inplace_swap_column(unknown, 0, 1), None)
+
+inplace_swap_column(X32, 0)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_swap_column(X32, n=1)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_swap_column(m=0, n=1)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_swap_column(X32, 0, 1, 2)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+inplace_swap_column(X32, 0, 1, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+inplace_swap_column(dense, 0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(None, 0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(one_dimension, 0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, scale_int, 0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0, scale_int)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, [0, 1], 0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0, [0, 1])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0.0, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0, 1.0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, None, 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, "a", 1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0, "b")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_swap_column(X32, 0, 1).toarray()  # type: ignore[attr-defined, func-returns-value]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
 
 ###
 # the names that are not stubbed yet

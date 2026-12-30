@@ -11,24 +11,26 @@ each function accepts and returns. You don't have to change your code.
 
 ## Example
 
-```python
-from sklearn import metrics
+Your editor shows the type of each result, and finds mistakes before you run the code. Here, VS Code finds a wrong
+option, a renamed parameter, and a wrong return type:
 
-y_true = [0, 1, 2, 2]
-y_pred = [0, 2, 2, 2]
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/vscode-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/vscode-light.png">
+  <img alt="VS Code shows the type of each result of the sklearn.metrics functions, and marks three mistakes" src="assets/vscode-light.png" width="595">
+</picture>
 
-# What you get: your editor knows the type of each result
-score = metrics.f1_score(y_true, y_pred, average="macro")  # float
-matrix = metrics.confusion_matrix(y_true, y_pred)  # 2-d array of integers
-report = metrics.classification_report(y_true, y_pred)  # str
+It works in notebooks too. Here, JupyterLab finds a wrong value of `normalize` before the cell runs:
 
-# How it helps: mistakes are found before you run the code
-metrics.f1_score(y_true, y_pred, average="marco")  # error: typo in "macro"
-metrics.mean_squared_error(y_true, y_pred, squared=False)  # error: `squared` was removed in 1.6
-report["accuracy"]  # error: `report` is a `str`, not a `dict`
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/jupyterlab-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/jupyterlab-light.png">
+  <img alt="JupyterLab marks normalize=True in a call of ConfusionMatrixDisplay.from_predictions" src="assets/jupyterlab-light.png" width="660">
+</picture>
 
-Without this package, mypy does not know these types, and does not report the three mistakes.
+Both pictures use [basedpyright](https://docs.basedpyright.com). JupyterLab also needs
+[jupyterlab-lsp](https://github.com/jupyter-lsp/jupyterlab-lsp). Without this package, basedpyright finds none of these
+four mistakes.
 
 ## Installation
 

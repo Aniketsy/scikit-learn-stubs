@@ -10,7 +10,7 @@ from sklearn._typing import Bool, Float
 
 # The dtype of the results: `float64`, or `float32` for `float32` data
 type _Floating = np.float32 | np.float64
-# Sparse data with two dimensions. A `csr_array` with one dimension makes Python crash in `mean_variance_axis`.
+# Sparse data with two dimensions. A `csr_array` with one dimension can make Python crash in `mean_variance_axis`.
 # NOTE: Only the CSR and CSC formats work, any other one raises a `TypeError`. All of them are accepted here, because the
 # type-checkers don't know the format after `if issparse(X):`.
 type _Sparse2D = sp.spmatrix | sp.sparray[Any, tuple[int, int]]
@@ -46,6 +46,9 @@ def incr_mean_variance_axis(
     last_n: Float | onp.Array1D[npc.floating | npc.integer],
     weights: onp.ToFloat1D | None = None,
 ) -> tuple[onp.Array1D[Any], onp.Array1D[Any], onp.Array1D[Any]]: ...
+
+# NOTE: `scale` is documented as an array of `float32` or `float64`, but the example of the docstring passes integers.
+def inplace_column_scale(X: _Sparse2D, scale: onp.Array1D[npc.floating | npc.integer]) -> None: ...
 
 # Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `min_max_axis`) resolve to `Any`.
 def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

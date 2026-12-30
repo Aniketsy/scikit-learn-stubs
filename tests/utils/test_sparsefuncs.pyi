@@ -6,7 +6,7 @@ import optype.numpy as onp
 import scipy.sparse as sp
 
 import sklearn.utils.sparsefuncs
-from sklearn.utils.sparsefuncs import incr_mean_variance_axis, mean_variance_axis
+from sklearn.utils.sparsefuncs import incr_mean_variance_axis, inplace_column_scale, mean_variance_axis
 
 # the results of `mean_variance_axis` are `float32` or `float64`, like the data
 type _Array = onp.Array1D[np.float32 | np.float64]
@@ -33,11 +33,16 @@ var32: onp.Array1D[np.float32]
 count_int: onp.Array1D[np.int64]
 np_count: np.int64
 half: npt.NDArray[np.float16]
+scale: onp.Array1D[np.float64]
+scale32: onp.Array1D[np.float32]
+scale_int: onp.Array1D[np.int64]
+scale_complex: onp.Array1D[np.complex128]
 flag: bool
 np_flag: np.bool
 unknown: Any
 unknown_weights: Any
 unknown_mean: Any
+unknown_scale: Any
 
 ###
 # mean_variance_axis
@@ -71,7 +76,7 @@ mean_variance_axis(X)  # type: ignore[call-overload]  # pyright: ignore[reportCa
 mean_variance_axis(dense, 0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 mean_variance_axis([[1.0, 0.0], [0.0, 2.0]], 0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 mean_variance_axis(None, 0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
-# this makes Python crash
+# this can make Python crash
 mean_variance_axis(one_dimension, 0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
 # numpy takes -1 for the last axis, scikit-learn does not
 mean_variance_axis(X, -1)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
@@ -157,6 +162,41 @@ incr_mean_variance_axis(X, axis=0, last_mean=mean, last_var=var, last_n=0, weigh
 incr_mean_variance_axis(X, axis=0, last_mean=mean, last_var=var, last_n=0, weights=[[1.0], [2.0], [1.0], [0.5]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 incr_mean_variance_axis(X, axis=0, last_mean=mean, last_var=var, last_n=0, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
 incr_mean_variance_axis(X, axis=0, last_mean=mean, last_var=var, last_n=0, return_sum_weights=True)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+###
+# inplace_column_scale
+
+assert_type(inplace_column_scale(X, scale), None)
+assert_type(inplace_column_scale(X32, scale32), None)
+assert_type(inplace_column_scale(matrix, 1 / scale), None)
+assert_type(inplace_column_scale(X=array, scale=scale), None)
+# integers work as well, like in the example of the docstring
+assert_type(inplace_column_scale(X_int, scale_int), None)
+# with another float type, and an unknown number of dimensions
+assert_type(inplace_column_scale(X, half), None)
+# with data that have no type
+assert_type(inplace_column_scale(unknown, unknown_scale), None)
+if sp.issparse(unknown):
+    assert_type(inplace_column_scale(unknown, scale), None)
+
+inplace_column_scale(X)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_column_scale(scale=scale)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+inplace_column_scale(X, scale, True)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+inplace_column_scale(X, scale, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+inplace_column_scale(dense, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_column_scale(None, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_column_scale(one_dimension, scale)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# the scale has to be an array of numbers, with one dimension
+inplace_column_scale(X, [2.0, 3.0, 0.5, 1.0])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_column_scale(X, 2.0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_column_scale(X, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+inplace_column_scale(X, scale_complex)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# the largest number of each column of sparse data is sparse as well
+inplace_column_scale(X, X.max(axis=0))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# this gives no error message, but wrong numbers
+inplace_column_scale(X, dense)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# `X` itself is changed, so there is no result to go on with
+inplace_column_scale(X, scale).toarray()  # type: ignore[attr-defined, func-returns-value]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
 
 ###
 # the names that are not stubbed yet

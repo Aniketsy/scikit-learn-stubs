@@ -45,6 +45,7 @@ limits: tuple[float, float]
 scaler: StandardScaler
 min_max: MinMaxScaler
 robust: RobustScaler
+max_abs: MaxAbsScaler
 
 ###
 # `StandardScaler`: creating it
@@ -668,6 +669,210 @@ assert_type(unchanged.fit(X), _Unchanged)
 assert_type(unchanged.fit_transform(X_csc), sp.csc_matrix[Any])
 
 assert_type(RobustScaler._parameter_constraints, dict[str, Any])
+
+###
+# `MaxAbsScaler`: creating it
+
+assert_type(MaxAbsScaler(), MaxAbsScaler)
+assert_type(MaxAbsScaler(copy=False, clip=True), MaxAbsScaler)
+assert_type(MaxAbsScaler(copy=flag, clip=flag), MaxAbsScaler)
+assert_type(MaxAbsScaler(copy=np_flag, clip=np_flag), MaxAbsScaler)
+assert_type(clone(max_abs), MaxAbsScaler)
+
+MaxAbsScaler(False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+MaxAbsScaler(copy=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MaxAbsScaler(copy=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MaxAbsScaler(copy="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MaxAbsScaler(clip=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MaxAbsScaler(clip=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MaxAbsScaler(clip="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+MaxAbsScaler(feature_range=(0, 1))  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(max_abs.copy, Bool)
+assert_type(max_abs.clip, Bool)
+
+max_abs_bases: tuple[OneToOneFeatureMixin, TransformerMixin, BaseEstimator] = (max_abs, max_abs, max_abs)
+
+###
+# fitting it
+
+assert_type(max_abs.fit(X), MaxAbsScaler)
+assert_type(max_abs.fit(X_nd), MaxAbsScaler)
+assert_type(max_abs.fit(X_int, y), MaxAbsScaler)
+assert_type(max_abs.fit(rows, None), MaxAbsScaler)
+assert_type(max_abs.fit(X=df, y=names), MaxAbsScaler)
+assert_type(max_abs.fit(X_csc), MaxAbsScaler)
+assert_type(max_abs.fit(X_csc_array, y), MaxAbsScaler)
+assert_type(max_abs.fit(X_sparse), MaxAbsScaler)
+assert_type(max_abs.fit(X_mixed), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X_nd), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X_int, y), MaxAbsScaler)
+assert_type(max_abs.partial_fit(rows, None), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X=df, y=names), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X_csc), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X_csc_array, y), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X_sparse), MaxAbsScaler)
+assert_type(max_abs.partial_fit(X_mixed), MaxAbsScaler)
+
+max_abs.fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+max_abs.fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.fit([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+max_abs.fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+max_abs.partial_fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+max_abs.partial_fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.partial_fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.partial_fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.partial_fit([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+max_abs.partial_fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+max_abs.partial_fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(max_abs.scale_, onp.Array1D[Any])
+assert_type(max_abs.max_abs_, onp.Array1D[Any])
+assert_type(max_abs.n_samples_seen_, int)
+assert_type(max_abs.n_features_in_, int)
+assert_type(max_abs.feature_names_in_, onp.Array1D[np.object_])
+
+max_abs.max_abs  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+max_abs.data_max_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+max_abs.center_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# scaling data, and scaling it back: like a `RobustScaler`, it keeps the CSC format
+
+assert_type(max_abs.transform(X), onp.Array2D[Any])
+assert_type(max_abs.transform(X_nd), onp.Array2D[Any])
+assert_type(max_abs.transform(X_int), onp.Array2D[Any])
+assert_type(max_abs.transform(rows), onp.Array2D[Any])
+assert_type(max_abs.transform(X=df), onp.Array2D[Any])
+assert_type(max_abs.transform(X_csr), sp.csr_matrix[Any])
+assert_type(max_abs.transform(X=X_csr), sp.csr_matrix[Any])
+assert_type(max_abs.transform(X_csc), sp.csc_matrix[Any])
+assert_type(max_abs.transform(X=X_csc), sp.csc_matrix[Any])
+assert_type(max_abs.transform(X_coo_array), sp.csr_array[Any])
+assert_type(max_abs.transform(X=X_csr_array), sp.csr_array[Any])
+assert_type(max_abs.transform(X_csc_array), sp.csc_array[Any])
+assert_type(max_abs.transform(X=X_csc_array), sp.csc_array[Any])
+assert_type(max_abs.transform(X_sparse), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(max_abs.transform(X_mixed), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+max_abs.transform()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(X, y)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(X, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(X_csr, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(X_csc, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(X_csr_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(X_csc_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(max_abs.inverse_transform(X), onp.Array2D[Any])
+assert_type(max_abs.inverse_transform(X_nd), onp.Array2D[Any])
+assert_type(max_abs.inverse_transform(X_int), onp.Array2D[Any])
+assert_type(max_abs.inverse_transform(rows), onp.Array2D[Any])
+assert_type(max_abs.inverse_transform(X=df), onp.Array2D[Any])
+assert_type(max_abs.inverse_transform(X_csr), sp.csr_matrix[Any])
+assert_type(max_abs.inverse_transform(X=X_csr), sp.csr_matrix[Any])
+assert_type(max_abs.inverse_transform(X_csc), sp.csc_matrix[Any])
+assert_type(max_abs.inverse_transform(X=X_csc), sp.csc_matrix[Any])
+assert_type(max_abs.inverse_transform(X_coo_array), sp.csr_array[Any])
+assert_type(max_abs.inverse_transform(X=X_csr_array), sp.csr_array[Any])
+assert_type(max_abs.inverse_transform(X_csc_array), sp.csc_array[Any])
+assert_type(max_abs.inverse_transform(X=X_csc_array), sp.csc_array[Any])
+assert_type(max_abs.inverse_transform(X_sparse), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(max_abs.inverse_transform(X_mixed), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+max_abs.inverse_transform()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(X, y)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(X, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(X_csr, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(X_csc, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(X_csr_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(X_csc_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.inverse_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(max_abs.fit_transform(X), onp.Array2D[Any])
+assert_type(max_abs.fit_transform(X_nd), onp.Array2D[Any])
+assert_type(max_abs.fit_transform(X_int, y), onp.Array2D[Any])
+assert_type(max_abs.fit_transform(rows, None), onp.Array2D[Any])
+assert_type(max_abs.fit_transform(X=df, y=names), onp.Array2D[Any])
+assert_type(max_abs.fit_transform(X_csr), sp.csr_matrix[Any])
+assert_type(max_abs.fit_transform(X=X_csr, y=names), sp.csr_matrix[Any])
+assert_type(max_abs.fit_transform(X_csc), sp.csc_matrix[Any])
+assert_type(max_abs.fit_transform(X_csc, y), sp.csc_matrix[Any])
+assert_type(max_abs.fit_transform(X=X_csc, y=names), sp.csc_matrix[Any])
+assert_type(max_abs.fit_transform(X_coo_array), sp.csr_array[Any])
+assert_type(max_abs.fit_transform(X=X_csr_array, y=names), sp.csr_array[Any])
+assert_type(max_abs.fit_transform(X_csc_array), sp.csc_array[Any])
+assert_type(max_abs.fit_transform(X_csc_array, y), sp.csc_array[Any])
+assert_type(max_abs.fit_transform(X=X_csc_array, y=names), sp.csc_array[Any])
+assert_type(max_abs.fit_transform(X_sparse, y), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(max_abs.fit_transform(X_mixed, y), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+max_abs.fit_transform()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(X, y, weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(X, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(X_csr, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(X_csc, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(X_csr_array, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(X_csc_array, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+max_abs.fit_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(max_abs.set_output(transform="pandas").fit_transform(df).columns, Any)
+assert_type(max_abs.set_output(transform="default").fit_transform(df), onp.Array2D[Any])
+
+###
+# its other methods
+
+assert_type(max_abs.__sklearn_tags__(), Tags)
+
+# like a `MinMaxScaler`, it does not support callbacks
+max_abs.set_callbacks()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# what a subclass can use and replace
+
+class _Shrunk(MaxAbsScaler):
+    _parameter_constraints: dict[str, Any] = ...
+
+    factor: float
+
+    def __init__(self, /, *, clip: bool = False, factor: float = 0.5) -> None: ...
+    @override
+    def fit(self, /, X: Any, y: object = None) -> Self: ...
+    @override
+    def transform(self, /, X: Any) -> Any: ...
+    @override
+    def fit_transform(self, /, X: Any, y: object = None, **fit_params: Any) -> Any: ...
+
+# this one replaces nothing
+class _Same(MaxAbsScaler): ...
+
+shrunk: _Shrunk
+same: _Same
+
+assert_type(shrunk.fit(X), _Shrunk)
+assert_type(shrunk.transform(X), Any)
+assert_type(same.fit(X), _Same)
+assert_type(same.partial_fit(X), _Same)
+assert_type(same.fit_transform(X_csc), sp.csc_matrix[Any])
+
+assert_type(MaxAbsScaler._parameter_constraints, dict[str, Any])
+assert_type(max_abs._reset(), None)
 
 ###
 # the names that aren't stubbed yet are `Any`

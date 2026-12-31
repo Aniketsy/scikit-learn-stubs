@@ -10,7 +10,71 @@ from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.callback import CallbackSupportMixin
 from sklearn.utils._tags import Tags
 
-__all__ = ["MinMaxScaler", "RobustScaler", "StandardScaler"]
+__all__ = ["MaxAbsScaler", "MinMaxScaler", "RobustScaler", "StandardScaler"]
+
+# NOTE: Sparse data in the CSC format stays in this format, and every other format becomes CSR. The comment of the `RobustScaler`
+# below explains the order of the overloads. The dtype of the scaled data is annotated as `Any`, for the same reason as for the
+# `StandardScaler` below.
+class MaxAbsScaler(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
+    _parameter_constraints: dict[str, Any] = ...
+
+    copy: Bool
+    clip: Bool
+
+    # NOTE: The dtype of these arrays follows the data: `float32` data gives `float32`, and integers give `float64`.
+    scale_: onp.Array1D[Any]
+    max_abs_: onp.Array1D[Any]
+    n_samples_seen_: int
+    n_features_in_: int
+    feature_names_in_: onp.Array1D[np.object_]
+
+    def __init__(self, /, *, copy: Bool = True, clip: Bool = False) -> None: ...
+
+    #
+    def _reset(self, /) -> None: ...
+    def fit(self, /, X: onp.ToFloat2D | Sparse, y: Any = None) -> Self: ...
+    def partial_fit(self, /, X: onp.ToFloat2D | Sparse, y: Any = None) -> Self: ...
+
+    #
+    @overload
+    def transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+    @overload
+    def transform(self, /, X: sp.csc_matrix[Any]) -> sp.csc_matrix[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def transform(self, /, X: sp.csc_array[Any]) -> sp.csc_array[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def transform(self, /, X: sp.spmatrix) -> sp.csr_matrix[Any]: ...
+    @overload
+    def transform(self, /, X: sp.sparray) -> sp.csr_array[Any]: ...
+
+    #
+    @overload
+    def inverse_transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+    @overload
+    def inverse_transform(self, /, X: sp.csc_matrix[Any]) -> sp.csc_matrix[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def inverse_transform(self, /, X: sp.csc_array[Any]) -> sp.csc_array[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def inverse_transform(self, /, X: sp.spmatrix) -> sp.csr_matrix[Any]: ...
+    @overload
+    def inverse_transform(self, /, X: sp.sparray) -> sp.csr_array[Any]: ...
+
+    # NOTE: This method is inherited at runtime. Its `**fit_params` are left out, because `fit` does not accept any.
+    @override
+    @overload
+    def fit_transform(self, /, X: onp.ToFloat2D, y: Any = None) -> onp.Array2D[Any]: ...
+    @overload
+    def fit_transform(self, /, X: sp.csc_matrix[Any], y: Any = None) -> sp.csc_matrix[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def fit_transform(self, /, X: sp.csc_array[Any], y: Any = None) -> sp.csc_array[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def fit_transform(self, /, X: sp.spmatrix, y: Any = None) -> sp.csr_matrix[Any]: ...
+    @overload
+    def fit_transform(self, /, X: sp.sparray, y: Any = None) -> sp.csr_array[Any]: ...
+
+    #
+    @override
+    def __sklearn_tags__(self, /) -> Tags: ...
 
 # NOTE: Unlike the `StandardScaler` below, this scaler does not accept sparse data. The dtype of the scaled data is annotated
 # as `Any`, for the same reason as there.
@@ -208,6 +272,6 @@ class StandardScaler(CallbackSupportMixin, OneToOneFeatureMixin, TransformerMixi
     @override
     def set_inverse_transform_request(self, /, *, copy: bool | str | None = "$UNCHANGED$") -> Self: ...
 
-# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `MaxAbsScaler`) resolve to `Any`.
+# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `Normalizer`) resolve to `Any`.
 # TODO: remove this once all of `sklearn.preprocessing._data` is stubbed
 def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]

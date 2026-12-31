@@ -27,6 +27,7 @@ X_any: Any
 X_csr: sp.csr_matrix[np.float32]
 X_csc: sp.csc_matrix[np.float64]
 X_csr_array: sp.csr_array[np.float64]
+X_csc_array: sp.csc_array[np.float32]
 X_coo_array: sp.coo_array[np.int64]
 X_sparse: Sparse
 X_mixed: onp.Array2D[np.float64] | sp.csr_matrix[np.float64]
@@ -43,6 +44,7 @@ limits: tuple[float, float]
 
 scaler: StandardScaler
 min_max: MinMaxScaler
+robust: RobustScaler
 
 ###
 # `StandardScaler`: creating it
@@ -452,6 +454,220 @@ assert_type(plain.partial_fit(X), _Plain)
 
 assert_type(MinMaxScaler._parameter_constraints, dict[str, Any])
 assert_type(min_max._reset(), None)
+
+###
+# `RobustScaler`: creating it
+
+assert_type(RobustScaler(), RobustScaler)
+assert_type(RobustScaler(with_centering=False, with_scaling=False, copy=False, unit_variance=True), RobustScaler)
+assert_type(RobustScaler(with_centering=flag, with_scaling=flag, copy=flag, unit_variance=flag), RobustScaler)
+assert_type(RobustScaler(with_centering=np_flag, with_scaling=np_flag, copy=np_flag, unit_variance=np_flag), RobustScaler)
+assert_type(RobustScaler(quantile_range=(10, 90.5)), RobustScaler)
+assert_type(RobustScaler(quantile_range=(2.5, 97)), RobustScaler)
+assert_type(RobustScaler(quantile_range=(np_float, np_int)), RobustScaler)
+assert_type(RobustScaler(quantile_range=(np_int, 99.5)), RobustScaler)
+assert_type(RobustScaler(quantile_range=(0, np_float)), RobustScaler)
+assert_type(RobustScaler(quantile_range=limits), RobustScaler)
+assert_type(clone(robust), RobustScaler)
+
+RobustScaler(False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+RobustScaler(with_centering=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(with_centering=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(with_centering="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(with_scaling=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(with_scaling=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(with_scaling="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(copy=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(copy=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(copy="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(unit_variance=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(unit_variance=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(unit_variance="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=50)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=[25, 75])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=(25,))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=(25, 50, 75))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=(None, 75))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=(25, None))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=("low", 75))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(quantile_range=(25, "high"))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+RobustScaler(with_mean=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(robust.with_centering, Bool)
+assert_type(robust.with_scaling, Bool)
+assert_type(robust.quantile_range, tuple[Float, Float])
+assert_type(robust.unit_variance, Bool)
+assert_type(robust.copy, Bool)
+
+robust_bases: tuple[OneToOneFeatureMixin, TransformerMixin, BaseEstimator] = (robust, robust, robust)
+
+###
+# fitting it
+
+assert_type(robust.fit(X), RobustScaler)
+assert_type(robust.fit(X_nd), RobustScaler)
+assert_type(robust.fit(X_int, y), RobustScaler)
+assert_type(robust.fit(rows, None), RobustScaler)
+assert_type(robust.fit(X=df, y=names), RobustScaler)
+assert_type(robust.fit(X_csc), RobustScaler)
+assert_type(robust.fit(X_csc_array, y), RobustScaler)
+assert_type(robust.fit(X_sparse), RobustScaler)
+assert_type(robust.fit(X_mixed), RobustScaler)
+
+robust.fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+robust.fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+robust.fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+robust.fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+robust.fit([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+robust.fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+robust.fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+robust.partial_fit(X)  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(robust.center_, onp.Array1D[Any] | Any)
+assert_type(robust.scale_, onp.Array1D[np.float64] | Any)
+assert_type(robust.n_features_in_, int)
+assert_type(robust.feature_names_in_, onp.Array1D[np.object_])
+
+robust.center  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+robust.mean_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+robust.n_samples_seen_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# scaling data, and scaling it back: the CSC format is kept, and the other formats become CSR
+
+assert_type(robust.transform(X), onp.Array2D[Any])
+assert_type(robust.transform(X_nd), onp.Array2D[Any])
+assert_type(robust.transform(X_int), onp.Array2D[Any])
+assert_type(robust.transform(rows), onp.Array2D[Any])
+assert_type(robust.transform(X=df), onp.Array2D[Any])
+assert_type(robust.transform(X_csr), sp.csr_matrix[Any])
+assert_type(robust.transform(X=X_csr), sp.csr_matrix[Any])
+assert_type(robust.transform(X_csc), sp.csc_matrix[Any])
+assert_type(robust.transform(X=X_csc), sp.csc_matrix[Any])
+assert_type(robust.transform(X_coo_array), sp.csr_array[Any])
+assert_type(robust.transform(X=X_csr_array), sp.csr_array[Any])
+assert_type(robust.transform(X_csc_array), sp.csc_array[Any])
+assert_type(robust.transform(X=X_csc_array), sp.csc_array[Any])
+assert_type(robust.transform(X_sparse), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(robust.transform(X_mixed), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+robust.transform()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.transform(X, y)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(X, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(X_csr, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(X_csc, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(X_csr_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(X_csc_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(robust.inverse_transform(X), onp.Array2D[Any])
+assert_type(robust.inverse_transform(X_nd), onp.Array2D[Any])
+assert_type(robust.inverse_transform(X_int), onp.Array2D[Any])
+assert_type(robust.inverse_transform(rows), onp.Array2D[Any])
+assert_type(robust.inverse_transform(X=df), onp.Array2D[Any])
+assert_type(robust.inverse_transform(X_csr), sp.csr_matrix[Any])
+assert_type(robust.inverse_transform(X=X_csr), sp.csr_matrix[Any])
+assert_type(robust.inverse_transform(X_csc), sp.csc_matrix[Any])
+assert_type(robust.inverse_transform(X=X_csc), sp.csc_matrix[Any])
+assert_type(robust.inverse_transform(X_coo_array), sp.csr_array[Any])
+assert_type(robust.inverse_transform(X=X_csr_array), sp.csr_array[Any])
+assert_type(robust.inverse_transform(X_csc_array), sp.csc_array[Any])
+assert_type(robust.inverse_transform(X=X_csc_array), sp.csc_array[Any])
+assert_type(robust.inverse_transform(X_sparse), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(robust.inverse_transform(X_mixed), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+robust.inverse_transform()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(X, y)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(X, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(X_csr, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(X_csc, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(X_csr_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(X_csc_array, copy=False)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.inverse_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+assert_type(robust.fit_transform(X), onp.Array2D[Any])
+assert_type(robust.fit_transform(X_nd), onp.Array2D[Any])
+assert_type(robust.fit_transform(X_int, y), onp.Array2D[Any])
+assert_type(robust.fit_transform(rows, None), onp.Array2D[Any])
+assert_type(robust.fit_transform(X=df, y=names), onp.Array2D[Any])
+assert_type(robust.fit_transform(X_csr), sp.csr_matrix[Any])
+assert_type(robust.fit_transform(X=X_csr, y=names), sp.csr_matrix[Any])
+assert_type(robust.fit_transform(X_csc), sp.csc_matrix[Any])
+assert_type(robust.fit_transform(X_csc, y), sp.csc_matrix[Any])
+assert_type(robust.fit_transform(X=X_csc, y=names), sp.csc_matrix[Any])
+assert_type(robust.fit_transform(X_coo_array), sp.csr_array[Any])
+assert_type(robust.fit_transform(X=X_csr_array, y=names), sp.csr_array[Any])
+assert_type(robust.fit_transform(X_csc_array), sp.csc_array[Any])
+assert_type(robust.fit_transform(X_csc_array, y), sp.csc_array[Any])
+assert_type(robust.fit_transform(X=X_csc_array, y=names), sp.csc_array[Any])
+assert_type(robust.fit_transform(X_sparse, y), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(robust.fit_transform(X_mixed, y), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+robust.fit_transform()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(X, y, weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(X, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(X_csr, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(X_csc, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(X_csr_array, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(X_csc_array, sample_weight=weights)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+robust.fit_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+# the result can replace the data
+X_csc_scaled: sp.csc_matrix[np.float64] = robust.fit_transform(X_csc)
+X_csc_array_scaled: sp.csc_array[np.float32] = robust.fit_transform(X_csc_array)
+
+assert_type(robust.set_output(transform="pandas").fit_transform(df).columns, Any)
+assert_type(robust.set_output(transform="default").fit_transform(df), onp.Array2D[Any])
+
+###
+# its other methods
+
+assert_type(robust.__sklearn_tags__(), Tags)
+
+# like a `MinMaxScaler`, it does not support callbacks
+robust.set_callbacks()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# what a subclass can use and replace
+
+class _Limited(RobustScaler):
+    _parameter_constraints: dict[str, Any] = ...
+
+    limit: float
+
+    def __init__(self, /, *, quantile_range: tuple[float, float] = (5, 95), limit: float = 3) -> None: ...
+    @override
+    def fit(self, /, X: Any, y: object = None) -> Self: ...
+    @override
+    def transform(self, /, X: Any) -> Any: ...
+    @override
+    def fit_transform(self, /, X: Any, y: object = None, **fit_params: Any) -> Any: ...
+
+# this one replaces nothing
+class _Unchanged(RobustScaler): ...
+
+limited: _Limited
+unchanged: _Unchanged
+
+assert_type(limited.fit(X), _Limited)
+assert_type(limited.transform(X), Any)
+assert_type(unchanged.fit(X), _Unchanged)
+assert_type(unchanged.fit_transform(X_csc), sp.csc_matrix[Any])
+
+assert_type(RobustScaler._parameter_constraints, dict[str, Any])
 
 ###
 # the names that aren't stubbed yet are `Any`

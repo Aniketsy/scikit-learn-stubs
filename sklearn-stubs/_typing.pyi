@@ -21,6 +21,8 @@ __all__ = [
     "ScorerCallable",
     "ScorerName",
     "Sparse",
+    "ToCategory1D",
+    "ToCategory2D",
     "ToFloat1D2D",
     "ToLabel1D",
     "ToLabel1D2D",
@@ -85,6 +87,24 @@ type ToLabel1D2D = (
     onp.CanArrayND[npc.floating | npc.integer | np.bool | np.str_ | np.object_]
     | Sequence[float | str | npc.floating | npc.integer | np.bool | np.str_ | np.object_ | ToLabel1D]
 )
+
+# One row of a table, or one value for each of its features: a list, a tuple or another sequence, but not a `str`
+# NOTE: A `str` is also a sequence (of its characters), so a `Sequence[object]` would accept it.
+# The two methods below keep the wrong types out: with a `str`, `in` only works for another `str`, and not for any object.
+# A `dict` and a `set` have no `index` method.
+@type_check_only
+class _SequenceNotStr(Protocol):
+    def __contains__(self, value: object, /) -> bool: ...
+    def index(self, value: Any, /) -> int: ...
+
+# `array-like of shape (n_features,)` that holds one category for each feature, e.g. the `drop` of a `OneHotEncoder`
+type ToCategory1D = onp.CanArrayND[Any] | _SequenceNotStr
+
+# `array-like of shape (n_samples, n_features)` that holds categories, which are text, numbers, or both, e.g. the `X` of a
+# `OneHotEncoder`
+# NOTE: The values in a row are not checked, because mypy sees a mixed row like `["Male", 1]` as a `list[object]`.
+# A list of text like `["cat", "dog"]` is rejected, because the data needs two dimensions. An array is not checked for this.
+type ToCategory2D = onp.CanArrayND[Any] | Sequence[ToCategory1D]
 
 # `array-like of str`, e.g. the names of the features
 # NOTE: This is not `onp.ToArray1D[str, np.object_ | np.str_]`, because that also accepts the sequences that mix `str` with

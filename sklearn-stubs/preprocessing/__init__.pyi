@@ -1,9 +1,10 @@
 from _typeshed import Incomplete
 
 from ._data import MaxAbsScaler, MinMaxScaler, RobustScaler, StandardScaler
+from ._encoders import OneHotEncoder
 from ._label import LabelEncoder
 
-__all__ = ["LabelEncoder", "MaxAbsScaler", "MinMaxScaler", "RobustScaler", "StandardScaler"]
+__all__ = ["LabelEncoder", "MaxAbsScaler", "MinMaxScaler", "OneHotEncoder", "RobustScaler", "StandardScaler"]
 
 # Marks this stub as incomplete, so that the names that aren't stubbed yet resolve to `Any`.
 # TODO: remove this once all of `sklearn.preprocessing` is stubbed

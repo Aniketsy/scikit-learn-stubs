@@ -13,6 +13,8 @@ from sklearn._typing import (
     ScorerCallable,
     ScorerName,
     Sparse,
+    ToCategory1D,
+    ToCategory2D,
     ToFloat1D2D,
     ToLabel1D,
     ToLabel1D2D,
@@ -33,6 +35,8 @@ def _labels(y: ToLabel1D) -> None: ...
 def _labels_of_outputs(y: ToLabel1D2D) -> None: ...
 def _labels_or_indicator(y: ToLabel1DOrIndicator) -> None: ...
 def _names(feature_names: ToStr1D) -> None: ...
+def _categories(X: ToCategory2D) -> None: ...
+def _category_of_each_feature(drop: ToCategory1D) -> None: ...
 def _sparse(X: Sparse) -> None: ...
 def _data(X: onp.ToFloat2D | Sparse) -> None: ...
 def _targets(y: ToFloat1D2D) -> None: ...
@@ -45,6 +49,10 @@ y: onp.Array1D[np.int64]
 y_str: onp.Array1D[np.str_]
 y_object: onp.Array1D[np.object_]
 y_complex: onp.Array1D[np.complex128]
+X_str: onp.Array2D[np.str_]
+X_object: onp.Array2D[np.object_]
+names_only: list[str]
+rows_of_names: list[list[str]]
 
 X_csr_matrix: sp.csr_matrix[np.float64]
 X_coo_array: sp.coo_array[np.float32]
@@ -242,6 +250,58 @@ _names(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # py
 _names(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
+# ToCategory2D
+
+# a dataframe, e.g. of pandas: it is not an array, but it can be converted to one
+class _DataFrame:
+    def __len__(self, /) -> int: ...
+    def __array__(self, /) -> onp.Array2D[np.object_]: ...
+
+df: _DataFrame
+
+_categories(X)
+_categories(X_str)
+_categories(X_object)
+_categories(df)
+_categories([["cat", "big"], ["dog", "small"]])
+_categories([("cat", "big"), ("dog", "small")])
+_categories((("cat", "big"), ("dog", "small")))
+_categories([y_str, y_str])
+_categories([range(2), range(2)])
+# a row can hold text, numbers, or nothing
+_categories([["cat", 1], ["dog", 2.5]])
+_categories([["cat", None], ["dog", "small"]])
+_categories(rows_of_names)
+
+# one list of text has one dimension, and a `str` is not a row
+_categories(["cat", "dog"])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories(names_only)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories("cat")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories([0, 1])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories([{"pet": "cat"}, {"pet": "dog"}])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories(X_csr_matrix)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_categories(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# ToCategory1D
+
+_category_of_each_feature(["cat", "big"])
+_category_of_each_feature(("cat", 1))
+_category_of_each_feature(["cat", None])
+_category_of_each_feature(names_only)
+_category_of_each_feature(y_str)
+_category_of_each_feature(y_object)
+_category_of_each_feature(range(2))
+
+_category_of_each_feature("cat")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_category_of_each_feature({"cat", "big"})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_category_of_each_feature({"pet": "cat"})  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_category_of_each_feature(X_csr_matrix)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_category_of_each_feature(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_category_of_each_feature(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
 # Sparse
 
 _sparse(X_csr_matrix)
@@ -433,7 +493,7 @@ _scorer(lambda estimator, X, y: 0.5)
 
 # a scorer is called with the estimator, the data and the targets
 _scorer(_score_data_only)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
-_scorer(lambda estimator, X: 0.5)  # type: ignore[misc, arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+_scorer(lambda estimator, X: 0.5)  # type: ignore[arg-type, misc]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 # a metric is not a scorer: it has to be turned into one with `make_scorer`
 _scorer(_metric)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 _scorer(_metric_with_weights)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]

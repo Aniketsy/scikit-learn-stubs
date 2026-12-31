@@ -27,6 +27,8 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
 | `1d array-like, or label indicator array`                      | `ToLabel1DOrIndicator`           |
 | `1d array-like, or label indicator array / sparse matrix`      | `ToLabel1DOrIndicator \| Sparse` |
 | `array-like of str`                                            | `ToStr1D`                        |
+| `array-like of shape (n_samples, n_features)`, with categories | `ToCategory2D`                   |
+| `array-like of shape (n_features,)`, with one category each    | `ToCategory1D`                   |
 
 - These accept the lists, tuples and arrays of numbers, and the dataframes and series of
   pandas and polars. Use the variants without `Strict` in their name, which do not look
@@ -45,6 +47,13 @@ Examples of what each of these types accepts and rejects are in `tests/test_typi
 - Some projects annotate the `y` of their estimators as `ArrayLike`. So the functions that
   they call with this `y` to find out what it holds, like `type_of_target`, do accept an
   `ArrayLike`.
+- Data that holds categories, like the `X` of a `OneHotEncoder`, can be text, numbers, or
+  both. `ToCategory2D` accepts an array of any dtype, a dataframe, and a list or a tuple of
+  rows. A row is a sequence that is not a `str`, so one list of text is rejected: it only
+  has one dimension. What a row holds is not checked, because mypy infers a `list[object]`
+  for a row like `["Male", 1]`. `ToCategory1D` is one such row, or an array, e.g. the
+  `drop` of a `OneHotEncoder`. Sparse data is rejected, and an array is not checked for
+  the number of its dimensions.
 - What is returned is annotated with what scikit-learn returns, e.g.
   `onp.Array1D[np.float64]` or `sp.csr_matrix[np.float64]`, and not with the types above.
   `Sparse` has no attributes at all, not even a `shape`, so nothing could be done with a
@@ -143,6 +152,17 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - The `LabelEncoder` transforms the labels. Its methods accept a `y`, which is a `ToLabel1D`,
   and no `X`. So its `fit_transform(y)` is not compatible with the one of `TransformerMixin`,
   and needs ignore comments in the stub.
+- A `OneHotEncoder` returns sparse data, or an array if its `sparse_output` is false. To tell
+  the two apart, the class is generic in the stub: its type parameter is the type of the
+  result, and each overload of `__init__` sets it with the annotation of `self`. A plain
+  `OneHotEncoder` in an annotation stands for both kinds, because the type variable has the
+  default `Any`. It is also `Any` if the flag is a `bool` that is only known at runtime.
+- A flag without a type (`Any`) matches every overload, and most type-checkers then take
+  the first one. So the first overload of that `__init__` is for `sparse_output: Never`.
+  Nothing else matches it, and it gives `Any` as well.
+- The sparse result of a `OneHotEncoder` is a CSR matrix, or a CSR array after
+  `sklearn.set_config(sparse_interface="sparray")`. A type-checker cannot know this option,
+  so the result is the union `sp.csr_matrix[Any] | sp.csr_array[Any]`.
 - The dtype of these results is `Any`, because they often replace the data. With the exact
   dtype, `X = scaler.fit_transform(X)` would be reported if `X` holds integers.
 - `fit_transform` is inherited from `TransformerMixin`, where its result is `Any`. Add it to
@@ -184,8 +204,7 @@ matplotlib itself:
 
 ## Not decided yet
 
-These are left to the first module that needs them: `cv`, and data that is not numeric (e.g.
-the `X` of a `OneHotEncoder`).
+This is left to the first module that needs it: `cv`.
 
 The arrays of other libraries, which scikit-learn accepts and returns when its
 `array_api_dispatch` option is enabled, are not annotated either: the stubs describe what

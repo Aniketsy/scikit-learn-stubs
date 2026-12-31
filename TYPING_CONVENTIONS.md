@@ -136,6 +136,9 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   A dataframe becomes an array as well, so `scaler.transform(df).columns` is reported.
 - Some transformers do not accept sparse data, e.g. the `MinMaxScaler`. Their `transform` has
   one signature, for `onp.ToFloat2D`.
+- The `LabelEncoder` transforms the labels. Its methods accept a `y`, which is a `ToLabel1D`,
+  and no `X`. So its `fit_transform(y)` is not compatible with the one of `TransformerMixin`,
+  and needs ignore comments in the stub.
 - The dtype of these results is `Any`, because they often replace the data. With the exact
   dtype, `X = scaler.fit_transform(X)` would be reported if `X` holds integers.
 - `fit_transform` is inherited from `TransformerMixin`, where its result is `Any`. Add it to
@@ -178,7 +181,7 @@ matplotlib itself:
 ## Not decided yet
 
 These are left to the first module that needs them: `cv`, and data that is not numeric (e.g.
-the input of the encoders).
+the `X` of a `OneHotEncoder`).
 
 The arrays of other libraries, which scikit-learn accepts and returns when its
 `array_api_dispatch` option is enabled, are not annotated either: the stubs describe what

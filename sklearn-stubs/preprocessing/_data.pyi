@@ -10,7 +10,7 @@ from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.callback import CallbackSupportMixin
 from sklearn.utils._tags import Tags
 
-__all__ = ["MinMaxScaler", "StandardScaler"]
+__all__ = ["MinMaxScaler", "RobustScaler", "StandardScaler"]
 
 # NOTE: Unlike the `StandardScaler` below, this scaler does not accept sparse data. The dtype of the scaled data is annotated
 # as `Any`, for the same reason as there.
@@ -45,6 +45,80 @@ class MinMaxScaler(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
     # NOTE: This method is inherited at runtime. Its `**fit_params` are left out, because `fit` does not accept any.
     @override
     def fit_transform(self, /, X: onp.ToFloat2D, y: Any = None) -> onp.Array2D[Any]: ...
+
+    #
+    @override
+    def __sklearn_tags__(self, /) -> Tags: ...
+
+# NOTE: Sparse data in the CSC format stays in this format, and every other format becomes CSR. A CSC matrix is an `spmatrix` as
+# well, so its overloads have to come first, and overlap with the ones for the other formats. The dtype of the scaled data is
+# annotated as `Any`, for the same reason as for the `StandardScaler` below.
+class RobustScaler(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
+    _parameter_constraints: dict[str, Any] = ...
+
+    with_centering: Bool
+    with_scaling: Bool
+    quantile_range: tuple[Float, Float]
+    unit_variance: Bool
+    copy: Bool
+
+    # NOTE: These are `None` if they are not needed: `center_` with `with_centering=False`, and `scale_` with
+    # `with_scaling=False`. The dtype of `center_` follows the data.
+    center_: onp.Array1D[Any] | Any
+    scale_: onp.Array1D[np.float64] | Any
+    n_features_in_: int
+    feature_names_in_: onp.Array1D[np.object_]
+
+    def __init__(
+        self,
+        /,
+        *,
+        with_centering: Bool = True,
+        with_scaling: Bool = True,
+        quantile_range: tuple[Float, Float] = (25.0, 75.0),
+        copy: Bool = True,
+        unit_variance: Bool = False,
+    ) -> None: ...
+
+    #
+    def fit(self, /, X: onp.ToFloat2D | Sparse, y: Any = None) -> Self: ...
+
+    #
+    @overload
+    def transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+    @overload
+    def transform(self, /, X: sp.csc_matrix[Any]) -> sp.csc_matrix[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def transform(self, /, X: sp.csc_array[Any]) -> sp.csc_array[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def transform(self, /, X: sp.spmatrix) -> sp.csr_matrix[Any]: ...
+    @overload
+    def transform(self, /, X: sp.sparray) -> sp.csr_array[Any]: ...
+
+    #
+    @overload
+    def inverse_transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+    @overload
+    def inverse_transform(self, /, X: sp.csc_matrix[Any]) -> sp.csc_matrix[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def inverse_transform(self, /, X: sp.csc_array[Any]) -> sp.csc_array[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def inverse_transform(self, /, X: sp.spmatrix) -> sp.csr_matrix[Any]: ...
+    @overload
+    def inverse_transform(self, /, X: sp.sparray) -> sp.csr_array[Any]: ...
+
+    # NOTE: This method is inherited at runtime. Its `**fit_params` are left out, because `fit` does not accept any.
+    @override
+    @overload
+    def fit_transform(self, /, X: onp.ToFloat2D, y: Any = None) -> onp.Array2D[Any]: ...
+    @overload
+    def fit_transform(self, /, X: sp.csc_matrix[Any], y: Any = None) -> sp.csc_matrix[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def fit_transform(self, /, X: sp.csc_array[Any], y: Any = None) -> sp.csc_array[Any]: ...  # type: ignore[overload-overlap]  # pyright: ignore[reportOverlappingOverload]
+    @overload
+    def fit_transform(self, /, X: sp.spmatrix, y: Any = None) -> sp.csr_matrix[Any]: ...
+    @overload
+    def fit_transform(self, /, X: sp.sparray, y: Any = None) -> sp.csr_array[Any]: ...
 
     #
     @override

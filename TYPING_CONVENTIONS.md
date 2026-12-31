@@ -134,6 +134,10 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   an overload for `onp.ToFloat2D`, one for `sp.spmatrix`, and one for `sp.sparray`. For a
   `StandardScaler`, the results are an `onp.Array2D`, a `sp.csr_matrix` and a `sp.csr_array`.
   A dataframe becomes an array as well, so `scaler.transform(df).columns` is reported.
+- Some transformers keep the CSC format, e.g. the `RobustScaler`: a `csc_matrix` stays a
+  `csc_matrix`, and every other format becomes CSR. They get two more overloads, for
+  `sp.csc_matrix[Any]` and `sp.csc_array[Any]`. These have to come before the ones for
+  `sp.spmatrix` and `sp.sparray`, and need ignore comments, because they overlap with them.
 - Some transformers do not accept sparse data, e.g. the `MinMaxScaler`. Their `transform` has
   one signature, for `onp.ToFloat2D`.
 - The `LabelEncoder` transforms the labels. Its methods accept a `y`, which is a `ToLabel1D`,

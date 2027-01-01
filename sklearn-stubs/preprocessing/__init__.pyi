@@ -4,6 +4,7 @@ from ._data import MaxAbsScaler, MinMaxScaler, RobustScaler, StandardScaler
 from ._encoders import OneHotEncoder, OrdinalEncoder
 from ._function_transformer import FunctionTransformer
 from ._label import LabelEncoder
+from ._polynomial import PolynomialFeatures
 
 __all__ = [
     "FunctionTransformer",
@@ -12,6 +13,7 @@ __all__ = [
     "MinMaxScaler",
     "OneHotEncoder",
     "OrdinalEncoder",
+    "PolynomialFeatures",
     "RobustScaler",
     "StandardScaler",
 ]

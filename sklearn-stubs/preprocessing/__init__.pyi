@@ -1,6 +1,6 @@
 from _typeshed import Incomplete
 
-from ._data import MaxAbsScaler, MinMaxScaler, RobustScaler, StandardScaler
+from ._data import MaxAbsScaler, MinMaxScaler, PowerTransformer, RobustScaler, StandardScaler
 from ._encoders import OneHotEncoder, OrdinalEncoder
 from ._function_transformer import FunctionTransformer
 from ._label import LabelEncoder
@@ -14,6 +14,7 @@ __all__ = [
     "OneHotEncoder",
     "OrdinalEncoder",
     "PolynomialFeatures",
+    "PowerTransformer",
     "RobustScaler",
     "StandardScaler",
 ]

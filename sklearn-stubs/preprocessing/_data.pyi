@@ -3,6 +3,7 @@ from typing import Any, Literal, Self, overload, override
 
 import numpy as np
 import optype.numpy as onp
+import optype.numpy.compat as npc
 import scipy.sparse as sp
 
 from sklearn._typing import Bool, Float, Sparse
@@ -10,7 +11,7 @@ from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.callback import CallbackSupportMixin
 from sklearn.utils._tags import Tags
 
-__all__ = ["MaxAbsScaler", "MinMaxScaler", "RobustScaler", "StandardScaler"]
+__all__ = ["MaxAbsScaler", "MinMaxScaler", "PowerTransformer", "RobustScaler", "StandardScaler"]
 
 # NOTE: Sparse data in the CSC format stays in this format, and every other format becomes CSR. The comment of the `RobustScaler`
 # below explains the order of the overloads. The dtype of the scaled data is annotated as `Any`, for the same reason as for the
@@ -109,6 +110,56 @@ class MinMaxScaler(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
     # NOTE: This method is inherited at runtime. Its `**fit_params` are left out, because `fit` does not accept any.
     @override
     def fit_transform(self, /, X: onp.ToFloat2D, y: Any = None) -> onp.Array2D[Any]: ...
+
+    #
+    @override
+    def __sklearn_tags__(self, /) -> Tags: ...
+
+# NOTE: Like the `MinMaxScaler` above, this transformer does not accept sparse data. The dtype of the transformed data is
+# annotated as `Any`, for the same reason as for the `StandardScaler` below.
+class PowerTransformer(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
+    _parameter_constraints: dict[str, Any] = ...
+
+    method: Literal["yeo-johnson", "box-cox"]
+    standardize: Bool
+    copy: Bool
+
+    # NOTE: This array has one value for each feature. Its dtype follows the data: `float32` data gives `float32`, and
+    # integers give `float64`.
+    lambdas_: onp.Array1D[Any]
+    n_features_in_: int
+    feature_names_in_: onp.Array1D[np.object_]
+
+    # NOTE: This scaler only exists with `standardize=True`.
+    _scaler: StandardScaler
+
+    def __init__(
+        self, /, method: Literal["yeo-johnson", "box-cox"] = "yeo-johnson", *, standardize: Bool = True, copy: Bool = True
+    ) -> None: ...
+
+    #
+    def fit(self, /, X: onp.ToFloat2D, y: Any = None) -> Self: ...
+    @override
+    def fit_transform(self, /, X: onp.ToFloat2D, y: Any = None) -> onp.Array2D[Any]: ...
+    def _fit(self, /, X: onp.ToFloat2D, y: Any = None, force_transform: bool = False) -> onp.Array2D[Any]: ...
+
+    #
+    def transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+    def inverse_transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...
+
+    # NOTE: These three helpers work on one feature: `x` is a column of the data, and `lmbda` is its value in `lambdas_`.
+    # `lmbda` and the results of the two `_optimize` helpers are annotated as `float`, so that a subclass can replace the
+    # helpers with methods that use `float`. At runtime they are numpy numbers, mostly a `np.float64`.
+    def _yeo_johnson_inverse_transform[FloatingT: npc.floating](
+        self, /, x: onp.Array1D[FloatingT], lmbda: float
+    ) -> onp.Array1D[FloatingT]: ...
+    def _box_cox_optimize(self, /, x: onp.Array1D[npc.floating]) -> float: ...
+    def _yeo_johnson_optimize(self, /, x: onp.Array1D[npc.floating]) -> float: ...
+
+    #
+    def _check_input(
+        self, /, X: onp.ToFloat2D, in_fit: bool, check_positive: bool = False, check_shape: bool = False
+    ) -> onp.Array2D[Any]: ...
 
     #
     @override

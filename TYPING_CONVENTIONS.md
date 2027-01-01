@@ -97,6 +97,13 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   rejected by a setter that only accepts an `int`. So that parameter is an `int | None`.
 - An estimator stores its parameters as they are, so the attribute of a parameter gets
   the same annotation as the parameter.
+- A function that gets its other arguments from a `dict` is a
+  `Callable[[Any], Any] | Callable[Concatenate[Any, ...], Any]`, like the `func` of a
+  `FunctionTransformer`, which is called as `func(X, **kw_args)`. The second member accepts
+  a function with more parameters. The first one is there for mypy, which cannot infer the
+  type of a lambda from the second one alone. Its attribute is the exception to the rule
+  above: it is a plain `Callable[..., Any]`, so that `transformer.func(X, **options)` is
+  accepted.
 - An argument that is documented as ignored (e.g. `y : Ignored`) is annotated as `Any`,
   so that a subclass can override the method with the type that it needs.
 - If an option decides on the result, the function gets an overload for each result, like
@@ -169,6 +176,9 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   so the result is the union `sp.csr_matrix[Any] | sp.csr_array[Any]`.
 - The dtype of these results is `Any`, because they often replace the data. With the exact
   dtype, `X = scaler.fit_transform(X)` would be reported if `X` holds integers.
+- A `FunctionTransformer` returns what its `func` returns, and that also depends on the data:
+  `np.log1p` gives a dataframe for a dataframe, and an array for a list. So its results are
+  `Any`, and the class is not generic.
 - `fit_transform` is inherited from `TransformerMixin`, where its result is `Any`. Add it to
   the stub of the transformer, with the same results as `transform`. Its `**fit_params` go to
   `fit`. If `fit` only accepts `X` and `y`, leave them out, so that
@@ -177,7 +187,8 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   transformer does not show this. So `set_output` returns `Any` for `"pandas"` and `"polars"`,
   and `StandardScaler().set_output(transform="pandas").fit_transform(df)` is `Any` too. This
   does not help if `set_output` is called in a line of its own, or if `set_config` sets the
-  output of all transformers.
+  output of all transformers. If the results are `Any` anyway, as for a `FunctionTransformer`,
+  `set_output` returns the transformer for every output.
 - What an attribute holds can depend on the parameters. It is annotated with what it holds
   with the default ones, and the rest is left to the [`Any` trick]: the `mean_` of a
   `StandardScaler` can be `None`, and is an `onp.Array1D[np.float64] | Any`.

@@ -1,4 +1,4 @@
-from typing import Any, Self, assert_type, override
+from typing import Any, Literal, Self, assert_type, override
 
 import numpy as np
 import optype.numpy as onp
@@ -34,6 +34,7 @@ X_mixed: onp.Array2D[np.float64] | sp.csr_matrix[np.float64]
 
 y: onp.Array1D[np.int64]
 weights: onp.Array1D[np.float64]
+column: onp.Array1D[np.float32]
 names: list[str]
 name: str
 flag: bool
@@ -46,6 +47,7 @@ scaler: StandardScaler
 min_max: MinMaxScaler
 robust: RobustScaler
 max_abs: MaxAbsScaler
+power: PowerTransformer
 
 ###
 # `StandardScaler`: creating it
@@ -873,6 +875,237 @@ assert_type(same.fit_transform(X_csc), sp.csc_matrix[Any])
 
 assert_type(MaxAbsScaler._parameter_constraints, dict[str, Any])
 assert_type(max_abs._reset(), None)
+
+###
+# `PowerTransformer`: creating it
+
+assert_type(PowerTransformer(), PowerTransformer)
+assert_type(PowerTransformer("box-cox"), PowerTransformer)
+assert_type(PowerTransformer("yeo-johnson", standardize=False, copy=False), PowerTransformer)
+assert_type(PowerTransformer(method="box-cox", standardize=flag, copy=flag), PowerTransformer)
+assert_type(PowerTransformer(method="yeo-johnson", standardize=np_flag, copy=np_flag), PowerTransformer)
+assert_type(clone(power), PowerTransformer)
+
+PowerTransformer("boxcox")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer("Box-Cox")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(method="log")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(method=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(method=name)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer("box-cox", False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+PowerTransformer(standardize=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(standardize=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(standardize="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(copy=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(copy=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(copy="yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+PowerTransformer(with_mean=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(power.method, Literal["yeo-johnson", "box-cox"])
+assert_type(power.standardize, Bool)
+assert_type(power.copy, Bool)
+
+power_bases: tuple[OneToOneFeatureMixin, TransformerMixin, BaseEstimator] = (power, power, power)
+
+###
+# fitting it
+
+assert_type(power.fit(X), PowerTransformer)
+assert_type(power.fit(X_nd), PowerTransformer)
+assert_type(power.fit(X_int, y), PowerTransformer)
+assert_type(power.fit(rows, None), PowerTransformer)
+assert_type(power.fit(X=df, y=names), PowerTransformer)
+
+power.fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power.fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+power.fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+# not reported: an array with one dimension. The stubs count the dimensions of a list, but not the ones of an array.
+assert_type(power.fit(weights), PowerTransformer)
+
+assert_type(power.lambdas_, onp.Array1D[Any])
+assert_type(power.n_features_in_, int)
+assert_type(power.feature_names_in_, onp.Array1D[np.object_])
+
+power.lambdas  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+power.scale_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# transforming data, and transforming it back
+
+assert_type(power.transform(X), onp.Array2D[Any])
+assert_type(power.transform(X_nd), onp.Array2D[Any])
+assert_type(power.transform(X_int), onp.Array2D[Any])
+assert_type(power.transform(rows), onp.Array2D[Any])
+assert_type(power.transform(X=df), onp.Array2D[Any])
+
+power.transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power.transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.transform(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.transform(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.transform(X, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+power.transform(X, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+power.transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+# not reported: an array with one dimension
+assert_type(power.transform(weights), onp.Array2D[Any])
+
+assert_type(power.inverse_transform(X), onp.Array2D[Any])
+assert_type(power.inverse_transform(X_nd), onp.Array2D[Any])
+assert_type(power.inverse_transform(X_int), onp.Array2D[Any])
+assert_type(power.inverse_transform(rows), onp.Array2D[Any])
+assert_type(power.inverse_transform(X=df), onp.Array2D[Any])
+
+power.inverse_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power.inverse_transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.inverse_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.inverse_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.inverse_transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.inverse_transform(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.inverse_transform(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.inverse_transform(X, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+power.inverse_transform(X, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+power.inverse_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+# not reported: an array with one dimension
+assert_type(power.inverse_transform(weights), onp.Array2D[Any])
+
+assert_type(power.fit_transform(X), onp.Array2D[Any])
+assert_type(power.fit_transform(X_nd), onp.Array2D[Any])
+assert_type(power.fit_transform(X_int, y), onp.Array2D[Any])
+assert_type(power.fit_transform(rows, None), onp.Array2D[Any])
+assert_type(power.fit_transform(X=df, y=names), onp.Array2D[Any])
+
+power.fit_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power.fit_transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit_transform([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit_transform([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit_transform(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit_transform(X_csr_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power.fit_transform(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+power.fit_transform(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+power.fit_transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+# not reported: an array with one dimension
+assert_type(power.fit_transform(weights), onp.Array2D[Any])
+
+# the result can replace the data, also if the data is not `float64`
+X_power: onp.Array2D[np.float64] = power.fit_transform(X)
+X_nd_power: onp.ArrayND[np.float32] = power.fit_transform(X_nd)
+
+# after this, the result is a dataframe
+assert_type(power.set_output(transform="pandas").fit_transform(df).columns, Any)
+assert_type(power.set_output(transform="default").fit_transform(df), onp.Array2D[Any])
+
+###
+# its other methods
+
+assert_type(power.__sklearn_tags__(), Tags)
+
+# like a `MinMaxScaler`, it does not support callbacks
+power.set_callbacks()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+# and it cannot learn in steps
+power.partial_fit(X)  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# what a subclass can use and replace
+
+class _Safe(PowerTransformer):
+    _parameter_constraints: dict[str, Any] = ...
+
+    relative: bool
+
+    def __init__(
+        self, /, method: Literal["yeo-johnson", "box-cox"] = "yeo-johnson", *, standardize: bool = True, relative: bool = False
+    ) -> None: ...
+    @override
+    def _fit(self, /, X: Any, y: object = None, force_transform: bool = False) -> onp.ArrayND[Any]: ...
+    @override
+    def transform(self, /, X: Any) -> onp.ArrayND[Any]: ...
+    # the helpers for one feature can work with a `float`
+    @override
+    def _yeo_johnson_optimize(self, /, x: onp.ArrayND[Any]) -> float: ...
+    @override
+    def _yeo_johnson_inverse_transform(self, /, x: onp.ArrayND[Any], lmbda: float) -> onp.ArrayND[Any]: ...
+
+# this one replaces nothing
+class _Basic(PowerTransformer): ...
+
+safe: _Safe
+basic: _Basic
+
+assert_type(safe.fit(X), _Safe)
+assert_type(safe.transform(X), onp.ArrayND[Any])
+assert_type(safe._yeo_johnson_optimize(weights), float)
+assert_type(basic.fit(X), _Basic)
+assert_type(basic.fit_transform(X), onp.Array2D[Any])
+
+assert_type(PowerTransformer._parameter_constraints, dict[str, Any])
+assert_type(power._scaler, StandardScaler)
+
+assert_type(power._fit(X), onp.Array2D[Any])
+assert_type(power._fit(X_nd, y), onp.Array2D[Any])
+assert_type(power._fit(rows, None, True), onp.Array2D[Any])
+assert_type(power._fit(X=df, y=names, force_transform=flag), onp.Array2D[Any])
+
+power._fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power._fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._fit([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._fit([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._fit(X_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._fit(X, y, "yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# not reported: an array with one dimension
+assert_type(power._fit(weights), onp.Array2D[Any])
+
+assert_type(power._check_input(X, True), onp.Array2D[Any])
+assert_type(power._check_input(X_nd, in_fit=False), onp.Array2D[Any])
+assert_type(power._check_input(rows, False, True, True), onp.Array2D[Any])
+assert_type(power._check_input(X=df, in_fit=flag, check_positive=flag, check_shape=flag), onp.Array2D[Any])
+
+power._check_input(X)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power._check_input(None, True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input([0.5, 1.5], True)  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input(names, True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input([[1j, 2.5], [0.5, 1j]], True)  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input(X_csr, True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input(X, "yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input(X, True, "yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._check_input(X, True, False, "yes")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# not reported: an array with one dimension
+assert_type(power._check_input(weights, True), onp.Array2D[Any])
+
+# the helpers for one feature: `x` is a column of the data, and `lmbda` is its value in `lambdas_`
+assert_type(power._box_cox_optimize(weights), float)
+assert_type(power._box_cox_optimize(x=column), float)
+assert_type(power._yeo_johnson_optimize(weights), float)
+assert_type(power._yeo_johnson_optimize(x=column), float)
+assert_type(power._yeo_johnson_inverse_transform(weights, 0.5), onp.Array1D[np.float64])
+assert_type(power._yeo_johnson_inverse_transform(column, 2), onp.Array1D[np.float32])
+assert_type(power._yeo_johnson_inverse_transform(x=weights, lmbda=np.float64(0.5)), onp.Array1D[np.float64])
+
+power._box_cox_optimize()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power._box_cox_optimize([0.5, 1.5])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._box_cox_optimize(y)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._box_cox_optimize(X)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_optimize()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power._yeo_johnson_optimize([0.5, 1.5])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_optimize(y)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_optimize(X)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_inverse_transform(weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+power._yeo_johnson_inverse_transform([0.5, 1.5], 0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_inverse_transform(y, 0.5)  # type: ignore[type-var]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-specialization]
+power._yeo_johnson_inverse_transform(X, 0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_inverse_transform(weights, "0.5")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+power._yeo_johnson_inverse_transform(weights, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# a `np.float32` is no `float`, so it is rejected, although it runs
+power._yeo_johnson_inverse_transform(column, np_float)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 
 ###
 # the names that aren't stubbed yet are `Any`

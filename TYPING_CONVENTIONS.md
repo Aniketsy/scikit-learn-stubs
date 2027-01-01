@@ -77,6 +77,7 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 | `Integral`, `Interval(Integral, ...)` | `int`                               | `Int`                   |
 | `Real`, `Interval(Real, ...)`         | `float`                             | `Float`                 |
 | `Interval(RealNotInt, ...)`           | `float`                             | `float`                 |
+| `Integral`, `type(np.nan)`            | `int or np.nan`                     | `Int \| float`          |
 | `"boolean"`                           | `bool`                              | `Bool`                  |
 | `"verbose"`                           | `int` or `bool`                     | `Int \| Bool`           |
 | `"random_state"`                      | `int, RandomState instance or None` | `ToRandomState \| None` |
@@ -86,6 +87,9 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - `Int`, `Float` and `Bool` also accept the scalars of numpy, e.g. the `np.int64` that
   `np.argmax` returns, like the validation of scikit-learn does. A plain `int` would
   reject those.
+- `np.nan` is a `float`, and no annotation stands for this one value. So a parameter that
+  is documented as `int or np.nan`, like the `unknown_value` of an `OrdinalEncoder`,
+  accepts every `float`, and a value like `2.5` is not reported.
 - A parameter that is not validated is annotated from its docstring, and from how the
   source uses it, e.g. the `safe: bool` of `clone`.
 - Check what happens to a value after it has been validated. For example,

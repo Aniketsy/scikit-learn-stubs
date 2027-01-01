@@ -8,7 +8,7 @@ import scipy.sparse as sp
 
 import sklearn.preprocessing._encoders
 from sklearn._typing import Bool, Int, Sparse, ToCategory1D, ToCategory2D
-from sklearn.base import BaseEstimator, TransformerMixin, clone
+from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin, clone
 from sklearn.preprocessing import *
 from sklearn.preprocessing._encoders import _BaseEncoder
 from sklearn.utils import Tags
@@ -65,6 +65,7 @@ np_flag: np.bool
 np_int: np.int64
 np_float: np.float32
 settings: dict[str, Any]
+ordinal_settings: dict[str, Any]
 
 # the encoded data, if it is sparse: a CSR matrix, or a CSR array with `sklearn.set_config(sparse_interface="sparray")`
 type _CSR = sp.csr_matrix[Any] | sp.csr_array[Any]
@@ -73,9 +74,11 @@ type _CSR = sp.csr_matrix[Any] | sp.csr_array[Any]
 encoder: OneHotEncoder[_CSR]
 dense: OneHotEncoder[onp.Array2D[Any]]
 either: OneHotEncoder
+# an encoder that gives each category a number
+ordinal: OrdinalEncoder
 
 ###
-# creating it: the encoded data is sparse, unless `sparse_output` is false
+# `OneHotEncoder`: creating it. The encoded data is sparse, unless `sparse_output` is false
 
 assert_type(OneHotEncoder(), OneHotEncoder[_CSR])
 assert_type(OneHotEncoder(sparse_output=True), OneHotEncoder[_CSR])
@@ -486,6 +489,259 @@ counts.drop_idx_  # type: ignore[attr-defined]  # pyright: ignore[reportAttribut
 counts.sparse_output  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
 
 ###
-# the names that aren't stubbed yet are `Any`
+# `OrdinalEncoder`: creating it
 
-assert_type(sklearn.preprocessing._encoders.does_not_exist, Any)
+assert_type(OrdinalEncoder(), OrdinalEncoder)
+assert_type(OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1), OrdinalEncoder)
+assert_type(OrdinalEncoder(categories=category_lists, dtype=np.int32, encoded_missing_value=-1), OrdinalEncoder)
+assert_type(OrdinalEncoder(**ordinal_settings), OrdinalEncoder)
+assert_type(clone(ordinal), OrdinalEncoder)
+
+OrdinalEncoder("auto")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+# a `OneHotEncoder` has these options, an `OrdinalEncoder` does not
+OrdinalEncoder(sparse_output=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+OrdinalEncoder(drop="first")  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+# `categories`: a list that holds the categories of each feature, in the order of their numbers
+OrdinalEncoder(categories="auto")
+OrdinalEncoder(categories=[["dog", "cat"], ["small", "big"]])
+OrdinalEncoder(categories=[["cat", "dog"], [1, 2, 3]])
+OrdinalEncoder(categories=[pets, sizes])
+OrdinalEncoder(categories=category_lists)
+
+OrdinalEncoder(categories="all")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(categories=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(categories=(["cat", "dog"], ["big", "small"]))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(categories=X)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+# `dtype`: the dtype of the encoded data, which holds numbers
+OrdinalEncoder(dtype=np.float32)
+OrdinalEncoder(dtype=np.int32)
+OrdinalEncoder(dtype=int)
+OrdinalEncoder(dtype="int64")
+OrdinalEncoder(dtype=X_int.dtype)
+
+OrdinalEncoder(dtype=1)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# scikit-learn does not check these, but the numbers of the categories would become objects or text
+OrdinalEncoder(dtype=object)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(dtype=np.str_)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(dtype=X.dtype)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+# `handle_unknown`: what to do with a category that `fit` has not seen
+OrdinalEncoder(handle_unknown="error")
+OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
+
+# a `OneHotEncoder` has this option, an `OrdinalEncoder` does not
+OrdinalEncoder(handle_unknown="ignore")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(handle_unknown=name)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(handle_unknown=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(handle_unknown=True)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+# `unknown_value` and `encoded_missing_value`: an integer, or `np.nan`
+OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=np_int)
+OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=np.nan)
+OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=float("nan"))
+OrdinalEncoder(unknown_value=None)
+OrdinalEncoder(encoded_missing_value=-1)
+OrdinalEncoder(encoded_missing_value=np_int)
+OrdinalEncoder(encoded_missing_value=np.nan)
+
+OrdinalEncoder(unknown_value="missing")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(unknown_value=[-1])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(encoded_missing_value=None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(encoded_missing_value="missing")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(encoded_missing_value=[-1])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# `np.nan` is a `float`: scikit-learn rejects a `np.float32`
+OrdinalEncoder(unknown_value=np_float)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(encoded_missing_value=np_float)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# the stubs cannot know that this option needs an `unknown_value`: `fit` raises an error
+assert_type(OrdinalEncoder(handle_unknown="use_encoded_value"), OrdinalEncoder)
+
+# `min_frequency` and `max_categories`: they put the rare categories of a feature into one group
+OrdinalEncoder(min_frequency=5)
+OrdinalEncoder(min_frequency=np_int)
+OrdinalEncoder(min_frequency=0.1)
+OrdinalEncoder(min_frequency=None)
+OrdinalEncoder(max_categories=3)
+OrdinalEncoder(max_categories=np_int)
+OrdinalEncoder(max_categories=None)
+
+OrdinalEncoder(min_frequency="rare")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(min_frequency=[5])  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(min_frequency=np_float)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(max_categories=0.5)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+OrdinalEncoder(max_categories="auto")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+assert_type(ordinal.categories, Literal["auto"] | list[Any])
+assert_type(ordinal.dtype, type[complex | npc.number | np.bool] | np.dtype[npc.number | np.bool] | str)
+assert_type(ordinal.handle_unknown, Literal["error", "use_encoded_value"])
+assert_type(ordinal.unknown_value, Int | float | None)
+assert_type(ordinal.encoded_missing_value, Int | float)
+assert_type(ordinal.min_frequency, Int | float | None)
+assert_type(ordinal.max_categories, Int | None)
+
+ordinal_bases: tuple[OneToOneFeatureMixin, _BaseEncoder, TransformerMixin, BaseEstimator] = (ordinal, ordinal, ordinal, ordinal)
+
+###
+# fitting it: the data has two dimensions, and holds text, numbers, or both
+
+assert_type(ordinal.fit(X), OrdinalEncoder)
+assert_type(ordinal.fit(X_object), OrdinalEncoder)
+assert_type(ordinal.fit(X_int), OrdinalEncoder)
+assert_type(ordinal.fit(X_float), OrdinalEncoder)
+assert_type(ordinal.fit(X_nd), OrdinalEncoder)
+assert_type(ordinal.fit(rows), OrdinalEncoder)
+assert_type(ordinal.fit(mixed_rows), OrdinalEncoder)
+assert_type(ordinal.fit(tuples), OrdinalEncoder)
+assert_type(ordinal.fit(sequences), OrdinalEncoder)
+assert_type(ordinal.fit(row_arrays), OrdinalEncoder)
+assert_type(ordinal.fit(df), OrdinalEncoder)
+assert_type(ordinal.fit(X_any), OrdinalEncoder)
+assert_type(ordinal.fit([["Male", 1], ["Female", 3], ["Female", 2]]), OrdinalEncoder)
+assert_type(ordinal.fit((("cat", 1), ("dog", 2))), OrdinalEncoder)
+# `y` is ignored
+assert_type(ordinal.fit(X, y), OrdinalEncoder)
+assert_type(ordinal.fit(X=X, y=None), OrdinalEncoder)
+assert_type(ordinal.fit(df, names), OrdinalEncoder)
+
+ordinal.fit()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+ordinal.fit(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# one list of text has only one dimension: scikit-learn asks to reshape it
+ordinal.fit(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit(["cat", "dog", "cat"])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit("cat")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit(name)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# sparse data is not accepted
+ordinal.fit(codes_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit(codes_coo_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+ordinal.fit(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+assert_type(ordinal.categories_, list[onp.Array1D[Any]])
+assert_type(ordinal.infrequent_categories_, list[onp.Array1D[Any] | None])
+assert_type(ordinal.n_features_in_, int)
+assert_type(ordinal.feature_names_in_, onp.Array1D[np.object_])
+
+# a `OneHotEncoder` has this attribute, an `OrdinalEncoder` does not
+ordinal.drop_idx_  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# encoding data: the result is always an array, with the number of each category
+
+assert_type(ordinal.transform(X), onp.Array2D[Any])
+assert_type(ordinal.transform(X_object), onp.Array2D[Any])
+assert_type(ordinal.transform(X_int), onp.Array2D[Any])
+assert_type(ordinal.transform(rows), onp.Array2D[Any])
+assert_type(ordinal.transform(mixed_rows), onp.Array2D[Any])
+assert_type(ordinal.transform(sequences), onp.Array2D[Any])
+assert_type(ordinal.transform(df), onp.Array2D[Any])
+assert_type(ordinal.transform(X_any), onp.Array2D[Any])
+assert_type(ordinal.transform(X=X), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(X), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(rows), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(sequences), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(df), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(X, y), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(X=X, y=None), onp.Array2D[Any])
+assert_type(ordinal.fit_transform(df, names), onp.Array2D[Any])
+assert_type(ordinal.fit(X).transform(X), onp.Array2D[Any])
+assert_type(OrdinalEncoder(dtype=np.int32).fit_transform(X), onp.Array2D[Any])
+
+# the result is not sparse, and not a dataframe
+ordinal.transform(X).toarray()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+ordinal.fit_transform(X).toarray()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+ordinal.transform(df).columns  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+ordinal.transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+ordinal.transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.transform("cat")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.transform(codes_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.transform(X, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+ordinal.transform(X, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+ordinal.fit_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+ordinal.fit_transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit_transform("cat")  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit_transform(codes_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.fit_transform(X, y, weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+ordinal.fit_transform(X, sample_weight=weights)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+# after `set_output`, the encoded data can be a dataframe
+assert_type(ordinal.set_output(transform="pandas").fit_transform(df), Any)
+assert_type(ordinal.set_output(transform="default").fit_transform(df), onp.Array2D[Any])
+
+###
+# decoding it: this takes the numbers, and gives the categories back
+
+assert_type(ordinal.inverse_transform(codes), onp.Array2D[Any])
+assert_type(ordinal.inverse_transform(code_rows), onp.Array2D[Any])
+assert_type(ordinal.inverse_transform(X=codes), onp.Array2D[Any])
+assert_type(ordinal.inverse_transform(ordinal.transform(X)), onp.Array2D[Any])
+
+ordinal.inverse_transform()  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[missing-argument]
+ordinal.inverse_transform(None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.inverse_transform(X)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.inverse_transform(rows)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.inverse_transform(names)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# one row of encoded data has only one dimension
+ordinal.inverse_transform([0.0, 1.0])  # type: ignore[list-item]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+# unlike a `OneHotEncoder`, it does not take sparse data
+ordinal.inverse_transform(codes_csr)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.inverse_transform(codes_coo_array)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.inverse_transform(codes, y)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[bad-argument-count]
+ordinal.inverse_transform(codes, copy=False)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+
+###
+# the names of the features: the encoded data has one feature for each feature of the data, with the same name
+
+assert_type(ordinal.get_feature_names_out(), onp.Array1D[np.object_])
+assert_type(ordinal.get_feature_names_out(names), onp.Array1D[np.object_])
+assert_type(ordinal.get_feature_names_out(input_features=names_array), onp.Array1D[np.object_])
+
+ordinal.get_feature_names_out(0)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+ordinal.get_feature_names_out(features=names)  # type: ignore[call-arg]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[unexpected-keyword]
+# the old name of this method, which scikit-learn 1.2 removed
+ordinal.get_feature_names()  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# its other methods
+
+assert_type(ordinal.__sklearn_tags__(), Tags)
+assert_type(ordinal.set_params(max_categories=3), OrdinalEncoder)
+
+# like a `OneHotEncoder`, it cannot be fitted in batches
+ordinal.partial_fit(X)  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]
+
+###
+# what a subclass can use and replace
+
+# an encoder that gives whole numbers, and only encodes some of the columns
+class _WholeNumbers(OrdinalEncoder):
+    columns: list[str] | None
+
+    def __init__(self, /, *, columns: list[str] | None = None, unknown_value: int = -1) -> None: ...
+    @override
+    def transform(self, /, X: ToCategory2D) -> onp.Array2D[np.int64]: ...
+    @override
+    def fit_transform(self, /, X: ToCategory2D, y: Any = None, **fit_params: Any) -> onp.Array2D[np.int64]: ...
+
+whole: _WholeNumbers
+
+assert_type(_WholeNumbers(columns=names), _WholeNumbers)
+assert_type(whole.columns, list[str] | None)
+assert_type(whole.fit(X), _WholeNumbers)
+assert_type(whole.transform(X), onp.Array2D[np.int64])
+assert_type(whole.fit_transform(X), onp.Array2D[np.int64])
+# what it inherits
+assert_type(whole.inverse_transform(codes), onp.Array2D[Any])
+assert_type(whole.get_feature_names_out(), onp.Array1D[np.object_])
+assert_type(whole.unknown_value, Int | float | None)
+# the private attributes that it can read
+assert_type(whole._missing_indices, dict[int, int])
+assert_type(whole._infrequent_enabled, bool)
+
+###
+# this module is stubbed completely, so a name that is missing is an error
+
+sklearn.preprocessing._encoders.does_not_exist  # type: ignore[attr-defined]  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]  # pyrefly: ignore[missing-attribute]

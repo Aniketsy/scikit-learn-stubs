@@ -1,4 +1,3 @@
-from _typeshed import Incomplete
 from collections.abc import Callable, Sequence
 from typing import Any, Generic, Literal, Never, Self, overload, override
 from typing_extensions import TypeVar
@@ -9,10 +8,10 @@ import optype.numpy.compat as npc
 import scipy.sparse as sp
 
 from sklearn._typing import Bool, Int, Sparse, ToCategory1D, ToCategory2D, ToStr1D
-from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.utils._tags import Tags
 
-__all__ = ["OneHotEncoder"]
+__all__ = ["OneHotEncoder", "OrdinalEncoder"]
 
 # `number type`: the dtype of the encoded data
 type _ToDType = type[complex | npc.number | np.bool] | np.dtype[npc.number | np.bool] | str
@@ -183,6 +182,42 @@ class OneHotEncoder(_BaseEncoder, Generic[_EncodedT_co]):
     def get_feature_names_out(self, /, input_features: ToStr1D | None = None) -> onp.Array1D[np.object_]: ...
     def _check_get_feature_name_combiner(self, /) -> _FeatureNameCombiner: ...
 
-# Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `OrdinalEncoder`) resolve to `Any`.
-# TODO: remove this once all of `sklearn.preprocessing._encoders` is stubbed
-def __getattr__(name: str) -> Incomplete: ...  # pyright: ignore[reportIncompleteStub]
+# NOTE: This encoder gives each category a number. Its result is always an array, so it needs no type parameter.
+class OrdinalEncoder(OneToOneFeatureMixin, _BaseEncoder):
+    _parameter_constraints: dict[str, Any] = ...
+
+    categories: Literal["auto"] | list[Any]
+    dtype: _ToDType
+    handle_unknown: Literal["error", "use_encoded_value"]
+    unknown_value: Int | float | None
+    encoded_missing_value: Int | float
+    min_frequency: Int | float | None
+    max_categories: Int | None
+
+    # NOTE: For each feature with missing values, this holds the place of `nan` in its categories, e.g. `{0: 2}`.
+    _missing_indices: dict[int, int]
+
+    # NOTE: `unknown_value` is an integer or `np.nan`. `np.nan` is a `float`, and no type stands for this one value.
+    # So every `float` is accepted here, although scikit-learn rejects a number like `2.5`.
+    def __init__(
+        self,
+        /,
+        *,
+        categories: Literal["auto"] | list[Any] = "auto",
+        dtype: _ToDType = ...,
+        handle_unknown: Literal["error", "use_encoded_value"] = "error",
+        unknown_value: Int | float | None = None,
+        encoded_missing_value: Int | float = ...,
+        min_frequency: Int | float | None = None,
+        max_categories: Int | None = None,
+    ) -> None: ...
+
+    #
+    def fit(self, /, X: ToCategory2D, y: Any = None) -> Self: ...
+    # NOTE: The dtype of the result is the `dtype` of the encoder. It is `Any` here, like for the scalers in `_data.pyi`.
+    def transform(self, /, X: ToCategory2D) -> onp.Array2D[Any]: ...
+    # NOTE: The real class inherits this method. `**fit_params` is left out, because `fit` takes no other arguments.
+    @override
+    def fit_transform(self, /, X: ToCategory2D, y: Any = None) -> onp.Array2D[Any]: ...
+    # NOTE: The dtype of the result is `Any`, because it depends on the categories: text or numbers.
+    def inverse_transform(self, /, X: onp.ToFloat2D) -> onp.Array2D[Any]: ...

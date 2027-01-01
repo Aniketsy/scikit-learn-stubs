@@ -174,6 +174,12 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 - The sparse result of a `OneHotEncoder` is a CSR matrix, or a CSR array after
   `sklearn.set_config(sparse_interface="sparray")`. A type-checker cannot know this option,
   so the result is the union `sp.csr_matrix[Any] | sp.csr_array[Any]`.
+- `PolynomialFeatures` builds new sparse data for sparse data. There the same option decides,
+  and not the class of the data: with the default, a `csr_array` gives a `csr_matrix`. It also
+  keeps the CSC format. So it has three overloads: one for `onp.ToFloat2D`, one for
+  `sp.csc_matrix[Any] | sp.csc_array[Any]`, which gives the same union, and one for the other
+  sparse formats, which gives the union of the two CSR classes. In the code of scikit-learn,
+  such a result goes through `_align_api_if_sparse`.
 - The dtype of these results is `Any`, because they often replace the data. With the exact
   dtype, `X = scaler.fit_transform(X)` would be reported if `X` holds integers.
 - A `FunctionTransformer` returns what its `func` returns, and that also depends on the data:

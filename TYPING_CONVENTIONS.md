@@ -82,6 +82,7 @@ The annotation follows the constraint, because that is what scikit-learn accepts
 | `"verbose"`                           | `int` or `bool`                     | `Int \| Bool`           |
 | `"random_state"`                      | `int, RandomState instance or None` | `ToRandomState \| None` |
 | `StrOptions({"a", "b"})`              | `{"a", "b"}`                        | `Literal["a", "b"]`     |
+| `Options(Integral, {0, 1})`           | `{0, 1}`                            | `Literal[0, 1]`         |
 | `tuple`                               | `tuple (min, max)`                  | `tuple[Float, Float]`   |
 
 - `Int`, `Float` and `Bool` also accept the scalars of numpy, e.g. the `np.int64` that
@@ -111,6 +112,9 @@ The annotation follows the constraint, because that is what scikit-learn accepts
   scalar type of numpy (`np.float32`) or a dtype (`X.dtype`) tells the dtype of the
   result. With a list like `[np.float64, np.float32]` it is `Any`, because the
   type-checkers do not agree on the type of such a list.
+- An option that is only known when the code runs gets one more overload, with the union
+  of the results, like the `axis` of `normalize` for sparse data. Without it, data of an
+  unknown type can get the result of another kind of data.
 
 ## Estimators and scoring
 

@@ -28,6 +28,7 @@ X_csr: sp.csr_matrix[np.float32]
 X_csc: sp.csc_matrix[np.float64]
 X_csr_array: sp.csr_array[np.float64]
 X_csc_array: sp.csc_array[np.float32]
+X_coo: sp.coo_matrix[np.int64]
 X_coo_array: sp.coo_array[np.int64]
 X_sparse: Sparse
 X_mixed: onp.Array2D[np.float64] | sp.csr_matrix[np.float64]
@@ -42,6 +43,8 @@ np_flag: np.bool
 np_int: np.int64
 np_float: np.float32
 limits: tuple[float, float]
+norm: Literal["l1", "l2", "max"]
+axis: Literal[0, 1]
 
 scaler: StandardScaler
 min_max: MinMaxScaler
@@ -1106,6 +1109,205 @@ power._yeo_johnson_inverse_transform(weights, "0.5")  # type: ignore[arg-type]  
 power._yeo_johnson_inverse_transform(weights, None)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
 # a `np.float32` is no `float`, so it is rejected, although it runs
 power._yeo_johnson_inverse_transform(column, np_float)  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]  # pyrefly: ignore[bad-argument-type]
+
+###
+# `normalize`: an array
+
+assert_type(normalize(X), onp.Array2D[Any])
+assert_type(normalize(X_int), onp.Array2D[Any])
+assert_type(normalize(X_nd, "l1"), onp.Array2D[Any])
+assert_type(normalize(rows, "max", axis=0), onp.Array2D[Any])
+assert_type(normalize(df, norm="l2", axis=1, copy=False), onp.Array2D[Any])
+assert_type(normalize(X=X, norm=norm, axis=axis, copy=flag, return_norm=False), onp.Array2D[Any])
+assert_type(normalize(X, copy=np_flag), onp.Array2D[Any])
+
+# with the norms: one for each sample, or one for each feature with `axis=0`
+assert_type(normalize(X, return_norm=True), tuple[onp.Array2D[Any], onp.Array1D[Any]])
+assert_type(normalize(X_int, "l1", return_norm=True), tuple[onp.Array2D[Any], onp.Array1D[Any]])
+assert_type(normalize(rows, "max", axis=0, copy=False, return_norm=True), tuple[onp.Array2D[Any], onp.Array1D[Any]])
+assert_type(normalize(X=df, norm=norm, axis=axis, copy=flag, return_norm=True), tuple[onp.Array2D[Any], onp.Array1D[Any]])
+assert_type(normalize(X_nd, copy=np_flag, return_norm=True), tuple[onp.Array2D[Any], onp.Array1D[Any]])
+
+# a flag that is only known when the code runs gives one or the other
+assert_type(normalize(X, return_norm=flag), onp.Array2D[Any] | tuple[onp.Array2D[Any], onp.Array1D[Any]])
+assert_type(normalize(X_int, "l1", return_norm=np_flag), onp.Array2D[Any] | tuple[onp.Array2D[Any], onp.Array1D[Any]])
+assert_type(
+    normalize(rows, "max", axis=0, copy=False, return_norm=np_flag), onp.Array2D[Any] | tuple[onp.Array2D[Any], onp.Array1D[Any]]
+)
+assert_type(
+    normalize(X=df, norm=norm, axis=axis, copy=np_flag, return_norm=np_flag),
+    onp.Array2D[Any] | tuple[onp.Array2D[Any], onp.Array1D[Any]],
+)
+assert_type(normalize(X_nd, copy=flag, return_norm=np_flag), onp.Array2D[Any] | tuple[onp.Array2D[Any], onp.Array1D[Any]])
+
+# the result can replace the data, also if the data is not `float64`
+X_int = normalize(X_int)
+X_nd = normalize(X_nd, "l1", axis=0)
+
+# data of an unknown type: the result is not known either
+assert_type(normalize(X_any), Any)
+assert_type(normalize(X_any, "l1", axis=0, copy=False), Any)
+assert_type(normalize(X_any, axis=axis), Any)
+assert_type(normalize(X_any, "l1", axis=axis, copy=False, return_norm=False), Any)
+assert_type(normalize(X_any, "max", return_norm=True), Any)
+assert_type(normalize(X_any, "max", axis=0, return_norm=True), Any)
+assert_type(normalize(X_any, "max", axis=axis, return_norm=True), Any)
+# the default norm only returns the norms for an array, so this result is known
+assert_type(normalize(X_any, return_norm=True), tuple[onp.Array2D[Any], onp.Array1D[Any]])
+
+normalize()  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+normalize(None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(3.0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize([0.5, 1.5])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(names)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(name)  # type: ignore[arg-type]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize([[1j, 2.5], [0.5, 1j]])  # type: ignore[list-item]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, "L2")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, "inf")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, norm=name)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, norm=2)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, "l2", 0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+normalize(X, axis=2)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, axis=-1)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, axis=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, copy=1)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, copy=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, copy="yes")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, return_norm=1)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, return_norm="yes")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X, order=2)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+# not reported: an array with one dimension. The stubs count the dimensions of a list, but not the ones of an array.
+assert_type(normalize(weights), onp.Array2D[Any])
+
+###
+# `normalize`: sparse data
+
+# each sample is normalized: the result is in the CSR format
+assert_type(normalize(X_csr), sp.csr_matrix[Any])
+assert_type(normalize(X_csc, "l1"), sp.csr_matrix[Any])
+assert_type(normalize(X_coo), sp.csr_matrix[Any])
+assert_type(normalize(X_csr, norm=norm, axis=1, copy=flag, return_norm=False), sp.csr_matrix[Any])
+assert_type(normalize(X_csr_array), sp.csr_array[Any])
+assert_type(normalize(X_csc_array, "l1"), sp.csr_array[Any])
+assert_type(normalize(X_coo_array, norm=norm, axis=1, copy=np_flag, return_norm=False), sp.csr_array[Any])
+assert_type(normalize(X_sparse), sp.csr_matrix[Any] | sp.csr_array[Any])
+assert_type(normalize(X_mixed), onp.Array2D[Any] | sp.csr_matrix[Any])
+
+# each feature is normalized: the result is in the CSC format
+assert_type(normalize(X_csr, axis=0), sp.csc_matrix[Any])
+assert_type(normalize(X_csc, "l1", axis=0, copy=np_flag, return_norm=False), sp.csc_matrix[Any])
+assert_type(normalize(X_coo, axis=0), sp.csc_matrix[Any])
+assert_type(normalize(X_csr_array, axis=0), sp.csc_array[Any])
+assert_type(normalize(X_csc_array, "l1", axis=0), sp.csc_array[Any])
+assert_type(normalize(X_coo_array, norm=norm, axis=0, copy=flag, return_norm=False), sp.csc_array[Any])
+assert_type(normalize(X_sparse, axis=0), sp.csc_matrix[Any] | sp.csc_array[Any])
+assert_type(normalize(X_mixed, axis=0), onp.Array2D[Any] | sp.csc_matrix[Any])
+
+# an `axis` that is only known when the code runs gives one format or the other
+assert_type(normalize(X_csr, axis=axis), sp.csr_matrix[Any] | sp.csc_matrix[Any])
+assert_type(normalize(X_csr_array, axis=axis), sp.csr_array[Any] | sp.csc_array[Any])
+assert_type(normalize(X_coo, "l1", axis=axis, copy=flag, return_norm=False), sp.csr_matrix[Any] | sp.csc_matrix[Any])
+assert_type(normalize(X_csc_array, norm=norm, axis=axis, copy=np_flag), sp.csr_array[Any] | sp.csc_array[Any])
+assert_type(normalize(X_sparse, axis=axis), sp.csr_matrix[Any] | sp.csc_matrix[Any] | sp.csr_array[Any] | sp.csc_array[Any])
+assert_type(normalize(X_mixed, axis=axis), onp.Array2D[Any] | sp.csr_matrix[Any] | sp.csc_matrix[Any])
+# the same, with the condition written in the call
+assert_type(normalize(X_csr, axis=0 if flag else 1), sp.csr_matrix[Any] | sp.csc_matrix[Any])
+assert_type(normalize(X_csr_array, axis=0 if flag else 1), sp.csr_array[Any] | sp.csc_array[Any])
+assert_type(normalize(X_csc, "l1", axis=1 if flag else 0, return_norm=False), sp.csr_matrix[Any] | sp.csc_matrix[Any])
+assert_type(normalize(X_coo_array, norm=norm, axis=1 if flag else 0, return_norm=False), sp.csr_array[Any] | sp.csc_array[Any])
+
+# with the norms: for sparse data, only `norm="max"` can return them
+assert_type(normalize(X_csr, "max", return_norm=True), tuple[sp.csr_matrix[Any], onp.Array1D[Any]])
+assert_type(normalize(X_csc, norm="max", axis=1, copy=flag, return_norm=True), tuple[sp.csr_matrix[Any], onp.Array1D[Any]])
+assert_type(normalize(X_csr, "max", axis=0, return_norm=True), tuple[sp.csc_matrix[Any], onp.Array1D[Any]])
+assert_type(normalize(X_csc, norm="max", axis=0, copy=np_flag, return_norm=True), tuple[sp.csc_matrix[Any], onp.Array1D[Any]])
+assert_type(normalize(X_csr_array, "max", return_norm=True), tuple[sp.csr_array[Any], onp.Array1D[Any]])
+assert_type(normalize(X_coo_array, norm="max", axis=1, copy=flag, return_norm=True), tuple[sp.csr_array[Any], onp.Array1D[Any]])
+assert_type(normalize(X_csr_array, "max", axis=0, return_norm=True), tuple[sp.csc_array[Any], onp.Array1D[Any]])
+assert_type(
+    normalize(X_csc_array, norm="max", axis=0, copy=np_flag, return_norm=True), tuple[sp.csc_array[Any], onp.Array1D[Any]]
+)
+assert_type(
+    normalize(X_csr, "max", axis=axis, return_norm=True),
+    tuple[sp.csr_matrix[Any], onp.Array1D[Any]] | tuple[sp.csc_matrix[Any], onp.Array1D[Any]],
+)
+assert_type(
+    normalize(X_csr_array, "max", axis=axis, return_norm=True),
+    tuple[sp.csr_array[Any], onp.Array1D[Any]] | tuple[sp.csc_array[Any], onp.Array1D[Any]],
+)
+assert_type(
+    normalize(X_csr, "max", axis=0 if flag else 1, return_norm=True),
+    tuple[sp.csr_matrix[Any], onp.Array1D[Any]] | tuple[sp.csc_matrix[Any], onp.Array1D[Any]],
+)
+assert_type(
+    normalize(X_csr_array, "max", axis=0 if flag else 1, return_norm=True),
+    tuple[sp.csr_array[Any], onp.Array1D[Any]] | tuple[sp.csc_array[Any], onp.Array1D[Any]],
+)
+
+# the other two norms raise a `NotImplementedError` for this
+normalize(X_csr, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, "l1", return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csc, norm="l2", axis=0, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, "l1", return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_coo_array, norm="l2", axis=0, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, norm, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, None, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, None, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, axis=axis, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, "l1", axis=axis, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# a flag that is only known when the code runs is not accepted either: with `True`, the default norm raises
+normalize(X_csr, return_norm=flag)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# and with `norm="max"`, the result is not always a tuple
+csr_and_norms: tuple[sp.csr_matrix[Any], onp.Array1D[Any]] = normalize(X_csr, "max", return_norm=flag)  # type: ignore[call-overload]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+csc_and_norms: tuple[sp.csc_matrix[Any], onp.Array1D[Any]] = normalize(X_csr, "max", axis=0, return_norm=flag)  # type: ignore[call-overload]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+csr_array_and_norms: tuple[sp.csr_array[Any], onp.Array1D[Any]] = normalize(X_csr_array, "max", return_norm=flag)  # type: ignore[call-overload]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+csc_array_and_norms: tuple[sp.csc_array[Any], onp.Array1D[Any]] = normalize(X_csr_array, "max", axis=0, return_norm=flag)  # type: ignore[call-overload]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+
+# a sparse matrix: each sample, and each feature
+normalize(X_csr, "L1")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, "l2", 0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, axis=2)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, axis=-1)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, axis=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, copy=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, copy="yes")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, axis=0, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# a sparse matrix, with the norms
+normalize(X_csr, "max", axis=2, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, "max", axis=-1, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, "max", axis=None, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, "max", return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr, "max", axis=0, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# a sparse array: each sample, and each feature
+normalize(X_csr_array, "L1")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, axis=2)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, axis=-1)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, axis=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, copy="yes")  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, axis=0, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# a sparse array, with the norms
+normalize(X_csr_array, "max", axis=2, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, "max", axis=-1, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, "max", axis=None, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, "max", return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(X_csr_array, "max", axis=0, return_norm=None)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+# data that is not accepted, for each result
+normalize(None, axis=0)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(None, "max", return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+normalize(None, "max", axis=0, return_norm=True)  # type: ignore[call-overload]  # pyright: ignore[reportCallIssue, reportArgumentType]  # pyrefly: ignore[no-matching-overload]
+
+# a sparse matrix stays a matrix, and a sparse array stays an array
+X_as_array: sp.csr_array[Any] = normalize(X_csr)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+X_as_matrix: sp.csr_matrix[Any] = normalize(X_csr_array)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+# the format follows `axis`, and not the format of the data
+X_by_sample: sp.csc_matrix[Any] = normalize(X_csc)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
+X_by_feature: sp.csr_matrix[Any] = normalize(X_csr, axis=0)  # type: ignore[assignment]  # pyright: ignore[reportAssignmentType]  # pyrefly: ignore[bad-assignment]
 
 ###
 # the names that aren't stubbed yet are `Any`

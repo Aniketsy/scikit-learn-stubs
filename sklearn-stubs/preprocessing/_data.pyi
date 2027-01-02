@@ -11,7 +11,10 @@ from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.callback import CallbackSupportMixin
 from sklearn.utils._tags import Tags
 
-__all__ = ["MaxAbsScaler", "MinMaxScaler", "PowerTransformer", "RobustScaler", "StandardScaler"]
+__all__ = ["MaxAbsScaler", "MinMaxScaler", "PowerTransformer", "RobustScaler", "StandardScaler", "normalize"]
+
+# The norm that each sample gets (or each feature, with `axis=0`)
+type _Norm = Literal["l1", "l2", "max"]
 
 # NOTE: Sparse data in the CSC format stays in this format, and every other format becomes CSR. The comment of the `RobustScaler`
 # below explains the order of the overloads. The dtype of the scaled data is annotated as `Any`, for the same reason as for the
@@ -322,6 +325,76 @@ class StandardScaler(CallbackSupportMixin, OneToOneFeatureMixin, TransformerMixi
     def set_transform_request(self, /, *, copy: bool | str | None = "$UNCHANGED$") -> Self: ...
     @override
     def set_inverse_transform_request(self, /, *, copy: bool | str | None = "$UNCHANGED$") -> Self: ...
+
+# NOTE: An array gives an array. Sparse data stays sparse: it becomes CSR with `axis=1`, and CSC with `axis=0`. A sparse matrix
+# stays a matrix, and a sparse array stays an array. The dtype is annotated as `Any`, for the same reason as for the
+# `StandardScaler` above.
+# NOTE: Some code only knows `axis` when it runs, like `normalize(X, axis=0 if by_feature else 1)`. The overloads "each sample or
+# each feature" are for this: sparse data is then CSR or CSC. Without them, such a call with data of an unknown type would get
+# the result of an array, because only the overloads for an array accept both values of `axis`.
+# NOTE: With `return_norm=True` the norms are returned as well. For sparse data this only works with `norm="max"`: the other two
+# norms raise a `NotImplementedError`. The last overload is for a flag that is only known when the code runs, like
+# `normalize(X, return_norm=flag)`: the result is then one or the other.
+@overload  # an array
+def normalize(
+    X: onp.ToFloat2D, norm: _Norm = "l2", *, axis: Literal[0, 1] = 1, copy: Bool = True, return_norm: Literal[False] = False
+) -> onp.Array2D[Any]: ...
+@overload  # an array, and the norms
+def normalize(
+    X: onp.ToFloat2D, norm: _Norm = "l2", *, axis: Literal[0, 1] = 1, copy: Bool = True, return_norm: Literal[True]
+) -> tuple[onp.Array2D[Any], onp.Array1D[Any]]: ...
+@overload  # a sparse matrix, each sample
+def normalize(
+    X: sp.spmatrix, norm: _Norm = "l2", *, axis: Literal[1] = 1, copy: Bool = True, return_norm: Literal[False] = False
+) -> sp.csr_matrix[Any]: ...
+@overload  # a sparse matrix, each feature
+def normalize(
+    X: sp.spmatrix, norm: _Norm = "l2", *, axis: Literal[0], copy: Bool = True, return_norm: Literal[False] = False
+) -> sp.csc_matrix[Any]: ...
+@overload  # a sparse matrix, each sample or each feature
+def normalize(
+    X: sp.spmatrix, norm: _Norm = "l2", *, axis: Literal[0, 1], copy: Bool = True, return_norm: Literal[False] = False
+) -> sp.csr_matrix[Any] | sp.csc_matrix[Any]: ...
+@overload  # a sparse array, each sample
+def normalize(
+    X: sp.sparray, norm: _Norm = "l2", *, axis: Literal[1] = 1, copy: Bool = True, return_norm: Literal[False] = False
+) -> sp.csr_array[Any]: ...
+@overload  # a sparse array, each feature
+def normalize(
+    X: sp.sparray, norm: _Norm = "l2", *, axis: Literal[0], copy: Bool = True, return_norm: Literal[False] = False
+) -> sp.csc_array[Any]: ...
+@overload  # a sparse array, each sample or each feature
+def normalize(
+    X: sp.sparray, norm: _Norm = "l2", *, axis: Literal[0, 1], copy: Bool = True, return_norm: Literal[False] = False
+) -> sp.csr_array[Any] | sp.csc_array[Any]: ...
+@overload  # a sparse matrix, each sample, and the norms
+def normalize(
+    X: sp.spmatrix, norm: Literal["max"], *, axis: Literal[1] = 1, copy: Bool = True, return_norm: Literal[True]
+) -> tuple[sp.csr_matrix[Any], onp.Array1D[Any]]: ...
+@overload  # a sparse matrix, each feature, and the norms
+def normalize(
+    X: sp.spmatrix, norm: Literal["max"], *, axis: Literal[0], copy: Bool = True, return_norm: Literal[True]
+) -> tuple[sp.csc_matrix[Any], onp.Array1D[Any]]: ...
+@overload  # a sparse matrix, each sample or each feature, and the norms
+def normalize(
+    X: sp.spmatrix, norm: Literal["max"], *, axis: Literal[0, 1], copy: Bool = True, return_norm: Literal[True]
+) -> tuple[sp.csr_matrix[Any], onp.Array1D[Any]] | tuple[sp.csc_matrix[Any], onp.Array1D[Any]]: ...
+@overload  # a sparse array, each sample, and the norms
+def normalize(
+    X: sp.sparray, norm: Literal["max"], *, axis: Literal[1] = 1, copy: Bool = True, return_norm: Literal[True]
+) -> tuple[sp.csr_array[Any], onp.Array1D[Any]]: ...
+@overload  # a sparse array, each feature, and the norms
+def normalize(
+    X: sp.sparray, norm: Literal["max"], *, axis: Literal[0], copy: Bool = True, return_norm: Literal[True]
+) -> tuple[sp.csc_array[Any], onp.Array1D[Any]]: ...
+@overload  # a sparse array, each sample or each feature, and the norms
+def normalize(
+    X: sp.sparray, norm: Literal["max"], *, axis: Literal[0, 1], copy: Bool = True, return_norm: Literal[True]
+) -> tuple[sp.csr_array[Any], onp.Array1D[Any]] | tuple[sp.csc_array[Any], onp.Array1D[Any]]: ...
+@overload  # an array, with or without the norms
+def normalize(
+    X: onp.ToFloat2D, norm: _Norm = "l2", *, axis: Literal[0, 1] = 1, copy: Bool = True, return_norm: Bool
+) -> onp.Array2D[Any] | tuple[onp.Array2D[Any], onp.Array1D[Any]]: ...
 
 # Marks this stub as incomplete, so that the names that aren't stubbed yet (e.g. `Normalizer`) resolve to `Any`.
 # TODO: remove this once all of `sklearn.preprocessing._data` is stubbed
